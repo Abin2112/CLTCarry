@@ -1,0 +1,75 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { eq, desc } from 'drizzle-orm';
+import { catalogue, publicCatalogue, createOrder, getOrder, publicOrder, simulate, confirmPayment, reconcileOrders } from '@/lib/store';
+import { body, requireOrigin, limit, hash, safeEqual, validSignature, requireAdmin, signAdmin } from '@/lib/security';
+import { mode, db } from '@/lib/db';
+import { notifications, orders, products } from '@/lib/schema';
+import { deliverNotifications } from '@/lib/notifications';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+const item=z.object({id:z.string().min(1).max(80),caseId:z.string().max(80),perfumeIds:z.array(z.string().max(80)).length(3),quantity:z.number().int().min(1).max(5)});
+const customer=z.object({name:z.string().trim().min(2).max(100),email:z.email().max(254).transform(s=>s.toLowerCase()),phone:z.string().regex(/^\+91[6-9]\d{9}$/,'Enter a valid Indian mobile number.'),address:z.string().trim().min(8).max(300),city:z.string().trim().min(2).max(80),state:z.string().min(2).max(80),pincode:z.string().regex(/^[1-9]\d{5}$/,'Enter a six-digit PIN code.'),whatsapp:z.boolean()});
+const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
+function failure(error:unknown){if(error instanceof z.ZodError)return json({error:error.issues[0]?.message||'Please check your details.'},400);const msg=error instanceof Error?error.message:'Request failed.';const safe=/^(Add |Choose |Quantity|One of|Shipping|The store|Configure|Matching|Payment provider|This request|This checkout|Start a new|A selected|Too many|Order not|Admin sign|Invalid |Enter |Simulation|Request too|Payment details)/.test(msg);return json({error:safe?msg:'Unable to complete this request. Check configuration or try again.'},msg.includes('Admin sign')?401:400);}
+type Context={params:Promise<{path:string[]}>};
+export async function GET(req:Request,ctx:Context){try{const p=(await ctx.params).path;
+ if(p[0]==='catalog')return json(await publicCatalogue());
+ if(p[0]==='orders'&&p[1])return json(publicOrder(await getOrder(p[1],req.headers.get('x-order-token')||'')));
+ if(p[0]==='admin'){requireAdmin(req);if(mode()==='demo')return json({catalogue:await catalogue(),orders:[],notifications:[],demo:true});return json({catalogue:await catalogue(),orders:await db().select({id:orders.id,status:orders.status,customer:orders.customer,quote:orders.quote,createdAt:orders.createdAt,tracking:orders.tracking,fulfilment:orders.fulfilment,mode:orders.mode}).from(orders).orderBy(desc(orders.createdAt)).limit(100),notifications:await db().select().from(notifications).limit(100),demo:false});}
+ return json({error:'Not found.'},404);
+}catch(e){return failure(e);}}
+export async function POST(req:Request,ctx:Context){const p=(await ctx.params).path;try{
+ if(p[0]==='webhooks'&&p[1]==='razorpay'){
+  if(mode()==='demo')return json({error:'Webhooks disabled in demo.'},400);
+  const raw=await req.text();if(Buffer.byteLength(raw)>1000000)return json({error:'Payload too large.'},413);
+  const secret=process.env.RAZORPAY_WEBHOOK_SECRET;const signature=req.headers.get('x-razorpay-signature')||'';
+  if(!secret||!validSignature(raw,signature,secret))return json({error:'Invalid signature.'},401);
+  const payload=JSON.parse(raw);const payment=payload.payload?.payment?.entity;
+  if(['payment.captured','order.paid'].includes(payload.event)&&payment?.id)await confirmPayment(payment.id,req.headers.get('x-razorpay-event-id')||hash(raw));
+  return json({received:true});
+ }
+ if(p[0]==='jobs'){
+  const secret=process.env.JOBS_SECRET;if(!secret||secret.length<32||!safeEqual(req.headers.get('authorization')||'','Bearer '+secret))return json({error:'Unauthorized.'},401);
+  return json({reconciliation:await reconcileOrders(),notifications:await deliverNotifications()});
+ }
+ requireOrigin(req);
+ if(p[0]==='admin'&&p[1]==='login'){
+  await limit('admin-login',10,900);const data=z.object({password:z.string().max(256)}).parse(await body(req));const password=process.env.ADMIN_PASSWORD;
+  if(!password||password.length<16||!safeEqual(hash(data.password),hash(password)))return json({error:'Invalid password or admin is not configured.'},401);
+  const res=json({ok:true});res.cookies.set('clt_admin',signAdmin(),{httpOnly:true,secure:new URL(req.url).protocol==='https:',sameSite:'strict',path:'/',maxAge:8*60*60});return res;
+ }
+ if(p[0]==='admin'&&p[1]==='logout'){const res=json({ok:true});res.cookies.delete('clt_admin');return res;}
+ if(p[0]==='admin'){
+  requireAdmin(req);if(mode()==='demo')return json({error:'Demo catalogue is read-only. Configure Neon to save changes.'},400);
+  if(p[1]==='product'){
+   const d=z.object({id:z.string(),price:z.number().int().min(0).max(10000000),stock:z.number().int().min(0).max(100000),sample:z.boolean(),volumeMl:z.number().positive().max(1000).nullable().optional()}).parse(await body(req));
+   await db().transaction(async tx=>{const[current]=await tx.select().from(products).where(eq(products.id,d.id)).for('update');if(!current)throw new Error('Invalid product.');const data={...current.data,price:d.price,stock:d.stock,sample:d.sample,...(current.kind==='perfume'?{volumeMl:d.volumeMl??null}:{})};await tx.update(products).set({data,stock:d.stock}).where(eq(products.id,d.id));});return json({ok:true});
+  }
+  if(p[1]==='fulfilment'){
+   const d=z.object({id:z.string(),tracking:z.string().trim().max(200),fulfilment:z.enum(['unfulfilled','processing','shipped','delivered'])}).parse(await body(req));
+   if(['shipped','delivered'].includes(d.fulfilment)&&!d.tracking)throw new Error('Enter a tracking reference.');
+   const updated=await db().update(orders).set({tracking:d.tracking,fulfilment:d.fulfilment}).where(andPaid(d.id)).returning();if(!updated.length)throw new Error('Order not paid or requires review.');return json({ok:true});
+  }
+  if(p[1]==='run-jobs')return json({reconciliation:await reconcileOrders(),notifications:await deliverNotifications()});
+ }
+ if(p[0]==='checkout'){
+  await limit('checkout-global',100,60);
+  const data=z.object({items:z.array(item).min(1).max(10),customer,idempotency:z.uuid(),access:z.string().regex(/^[a-f0-9]{64}$/)}).parse(await body(req));
+  await limit('checkout:'+data.customer.email,10,600);
+  const o=await createOrder(data.items,data.customer,data.idempotency,data.access);
+  return json({id:o.id,amount:o.quote.total,currency:'INR',mode:o.mode,status:o.status,razorpayOrderId:o.razorpayOrderId,keyId:mode()==='demo'?null:process.env.RAZORPAY_KEY_ID});
+ }
+ if(p[0]==='payments'&&p[1]==='verify'){
+  const d=z.object({id:z.string(),paymentId:z.string().max(100),signature:z.string().max(256)}).parse(await body(req));
+  const o=await getOrder(d.id,req.headers.get('x-order-token')||'');const secret=process.env.RAZORPAY_KEY_SECRET;
+  if(mode()==='demo'||!secret||!o.razorpayOrderId||!validSignature(o.razorpayOrderId+'|'+d.paymentId,d.signature,secret))return json({error:'Invalid payment signature.'},400);
+  await confirmPayment(d.paymentId);return json(publicOrder(await getOrder(d.id,req.headers.get('x-order-token')||'')));
+ }
+ if(p[0]==='payments'&&p[1]==='simulate'){
+  const d=z.object({id:z.string(),result:z.enum(['success','failed'])}).parse(await body(req));return json(publicOrder(await simulate(d.id,req.headers.get('x-order-token')||'',d.result)));
+ }
+ return json({error:'Not found.'},404);
+}catch(e){return failure(e);}}
+import { and } from 'drizzle-orm';
+function andPaid(id:string){return and(eq(orders.id,id),eq(orders.status,'paid'));}

@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {sampleCatalogue,quote,type SetItem} from '../src/lib/catalog';
+import {demand,createOrder,getOrder,simulate} from '../src/lib/store';
+import {validSignature,requireOrigin} from '../src/lib/security';
+process.env.STORE_MODE='demo';
+const set:SetItem={id:'set-1',caseId:'oxblood',perfumeIds:['hawas','supremacy','club'],quantity:1};
+test('case, three perfumes, quantity and shipping are priced in integer paise',()=>{const q=quote([{...set,quantity:2}],sampleCatalogue,9900);assert.equal(q.subtotal,(49900+29900+34900+29900)*2);assert.equal(q.total,q.subtotal+9900);});
+test('client-supplied prices cannot alter the authoritative total',()=>{const malicious={...set,price:1,total:1};assert.equal(quote([malicious],sampleCatalogue,0).total,144600);});
+test('rejects incomplete, repeated and unknown fragrances',()=>{for(const perfumeIds of [['hawas'],['hawas','hawas','club'],['hawas','club','unknown']])assert.throws(()=>quote([{...set,perfumeIds}],sampleCatalogue,0));});
+test('rejects invalid quantities, empty carts and unset shipping',()=>{for(const quantity of [0,-1,1.5,6,NaN])assert.throws(()=>quote([{...set,quantity}],sampleCatalogue,0));assert.throws(()=>quote([],sampleCatalogue,0));assert.throws(()=>quote([set],sampleCatalogue,NaN));});
+test('inventory demand aggregates shared fragrances across different cases',()=>{const d=new Map(demand([set,{...set,id:'set-2',caseId:'forest',quantity:2}]));assert.equal(d.get('hawas'),3);assert.equal(d.get('oxblood'),1);assert.equal(d.get('forest'),2);});
+test('signatures reject modified payloads and wrong secrets',()=>{const raw='order_123|pay_123';const sig=createHmac('sha256','test-secret').update(raw).digest('hex');assert.ok(validSignature(raw,sig,'test-secret'));assert.equal(validSignature(raw+'x',sig,'test-secret'),false);assert.equal(validSignature(raw,sig,'wrong'),false);assert.equal(validSignature(raw,'short','test-secret'),false);});
+test('checkout mutations require the configured origin',()=>{process.env.APP_URL='http://127.0.0.1:3000';assert.throws(()=>requireOrigin(new Request('http://127.0.0.1:3000/api/checkout')));assert.throws(()=>requireOrigin(new Request('http://127.0.0.1:3000/api/checkout',{headers:{Origin:'https://other.example'}})));assert.doesNotThrow(()=>requireOrigin(new Request('http://127.0.0.1:3000/api/checkout',{headers:{Origin:'http://127.0.0.1:3000'}})));});
+test('demo checkout is idempotent, private, and payment completion cannot be reversed by a retry',async()=>{const customer={name:'Demo Tester',email:'demo@example.com',phone:'+919876543210',address:'1 Test Street',city:'Mumbai',state:'Maharashtra',pincode:'400001',whatsapp:true};const access='a'.repeat(64);const idempotency=crypto.randomUUID();const a=await createOrder([set],customer,idempotency,access);const b=await createOrder([set],customer,idempotency,access);assert.equal(a.id,b.id);await assert.rejects(()=>getOrder(a.id,'wrong'));await assert.rejects(()=>createOrder([{...set,quantity:2}],customer,idempotency,access));await simulate(a.id,access,'success');assert.equal((await simulate(a.id,access,'failed')).status,'paid');assert.equal((await getOrder(a.id,access)).mode,'demo');});

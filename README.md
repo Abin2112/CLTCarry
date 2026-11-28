@@ -1,0 +1,47 @@
+# C*LT Carry store
+
+Next.js / TypeScript storefront, PostgreSQL through Neon + Drizzle, Razorpay integration and notification queue. All work lives here; the existing `public_html` waitlist has not been changed.
+
+## Local preview
+
+Run `npm install`, then `npm run dev`. Open http://127.0.0.1:3000. Without configuration, development runs in DEMO mode: sample catalogue, temporary in-memory orders, simulated success/failure, no external messages and no charge. Demo orders disappear when the process restarts. Do not use demo mode for customer orders.
+
+The flow is Home → Shop → case detail → choose three distinct perfumes → bag → Indian delivery/contact details → demo payment → confirmation. Case and perfumes have separate prices. Unset shipping is displayed as “To be confirmed”; demo/test totals use zero shipping explicitly. Live checkout blocks unset shipping.
+
+## Connect Neon and Razorpay Test Mode
+
+1. Copy `.env.example` to `.env.local` and configure secrets locally. Never commit credentials.
+2. Set STORE_MODE=test, DATABASE_URL to a dedicated Neon test database's pooled URL, and APP_URL to the exact preview origin.
+3. Run `npm run db:push` against the new test database, then `npm run db:seed`. Seed preserves existing rows. Review migrations before production; do not run schema push blindly against existing customer data.
+4. Supply RAZORPAY_KEY_ID (`rzp_test_…`), RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET. Enable automatic capture in the Razorpay test dashboard.
+5. Deploy to an HTTPS staging Node.js app. Configure Razorpay Test Mode webhook URL `/api/webhooks/razorpay`, events `payment.captured` and `order.paid`, with the matching webhook secret.
+6. Schedule `npm run jobs` every minute on the server, or POST `/api/jobs` with `Authorization: Bearer JOBS_SECRET`. Use a random JOBS_SECRET of at least 32 characters. Jobs reconcile pending payments, release expired stock holds, and send queued notifications. Do not expose scheduler secrets in URLs.
+7. Test success, failure, cancellation, reload after payment, duplicate webhooks, delayed capture and concurrent stock use before launch.
+
+Test Mode records notification jobs as `test_recorded` without sending to real recipients. Actual Razorpay, Neon and notification-provider tests remain pending until credentials and a public webhook endpoint are supplied.
+
+## Admin
+
+Set ADMIN_PASSWORD (at least 16 characters) and SESSION_SECRET (at least 32 random characters). Visit `/admin`. An HTTP-only signed session expires after eight hours. Use HTTPS in staging/production. Demo catalogue is read-only. Connected admin supports prices, available stock, sample flags, perfume volumes, order review and fulfilment tracking. Catalogue names, colours and imagery currently live in `src/lib/catalog.ts` and the seed data. Admin shows orders requiring manual stock/refund review.
+
+## Notifications
+
+Live email uses Resend with RESEND_API_KEY and a verified EMAIL_FROM. WhatsApp uses the existing Zoho connection. Confirm the correct regional endpoint and payload with Zoho; configure ZOHO_WHATSAPP_ENDPOINT, ZOHO_API_KEY, ZOHO_FROM and an approved Utility ZOHO_ORDER_TEMPLATE_KEY. Template variables: customer_name, order_id, amount, order_status. OTP authentication approval does not replace Utility template approval.
+
+Notifications are separate from payment. Failed jobs retry with backoff up to five attempts. “Accepted” means accepted by the provider, not delivered; delivery-receipt integration remains a launch follow-up. Resend has an idempotency key; Zoho delivery cannot promise exactly-once behaviour after an ambiguous network timeout. Review failed jobs before manual resend.
+
+## Design and assets
+
+Dark oxblood, forest green and near-black surfaces with ivory typography. Locally served open-source Bodoni Moda, Pinyon Script and Instrument Serif. The existing bilingual logo and C*LT videos are reused. Case/vial artwork is original SVG illustration, clearly marked as sample. Replace with actual catalogue photos before launch. Current videos appear in the editorial film section; client hero videos can be wired into the hero after delivery.
+
+## Launch requirements
+
+Confirm case pricing, perfume prices/volumes, duplicate-fragrance policy, shipping/tax treatment, stock, dispatch estimates, final media, seller/support identity and approved policies. Replace all sample catalogue rows and draft policy copy. Set SHIPPING_PAISE and LIVE_LAUNCH_APPROVED=true only after review. Use separate live database/keys/webhook secret, verify live webhook and scheduler, establish backups and monitoring. Never enable live mode solely to bypass preview restrictions.
+
+Existing waitlist/referral CSV data remains in the PHP site. Domain cutover and referral migration are not implemented. Refunds are currently handled by the merchant in Razorpay; automated refund reconciliation is not implemented. Late paid orders with unavailable stock are flagged `paid_review`. Payment-provider timeouts can require manual reconciliation. The project is not yet approved for production payments.
+
+Host on a supported Hostinger Node.js plan or another Next.js server runtime; copying this folder into the PHP public_html directory will not run the application. Use Git and a private remote for deployment; no remote repository or public deployment was created.
+
+## Validation
+
+`npm test` exercises pricing, invalid selections, inventory aggregation, signatures, origin checks, demo idempotency and private order access. `npm run build` runs production compilation and TypeScript checking. Browser and connected-provider acceptance tests should be completed before launch.
