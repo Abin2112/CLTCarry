@@ -86,5 +86,21 @@ body{background:#131512;font-size:16px}
 @media(max-width:1100px) and (min-width:761px){.footer-brand{width:230px}}
 @media(max-width:760px){.footer-brand{width:190px;margin:45px auto 30px}}
 /* Large centred bilingual footer signature. */
-.footer .footer-brand{width:min(100%,1400px);margin:70px auto 45px}
+.footer .footer-brand{width:min(100%,1000px);margin:70px auto 45px}
 @media(max-width:760px){.footer .footer-brand{width:100%;margin:48px auto 30px}}
+
+/* Overlay the header without relying on a collapsing main/hero margin. */
+.header.home-header{margin-bottom:-92px}
+.home-page{display:flow-root}
+.home-page .hero{margin-top:0}
+.global-error{position:fixed;bottom:20px;right:20px;z-index:45;max-width:min(440px,calc(100vw - 40px));margin:0;padding:14px 20px;border:1px solid #705846;background:#27271f;color:#f3eee3;font-size:13px;line-height:1.6;box-shadow:0 8px 30px #0003}
+.case-card-image{transition:box-shadow .5s ease}
+.case-card:hover .case-card-image{box-shadow:0 16px 35px #0002}
+.case-card .round-arrow{transition:background .3s ease,transform .3s ease}
+.case-card:hover .round-arrow{transform:rotate(45deg);background:#f3eee329}
+.fragrance-card{transition:border-color .3s ease,background .3s ease,transform .3s ease}
+.fragrance-card:hover{transform:translateY(-4px)}
+.footer-links a{transition:color .25s ease,transform .25s ease}
+.footer-links a:hover{color:#d1b78f;transform:translateX(4px)}
+@media(max-width:760px){.header.home-header{margin-bottom:-76px}.global-error{bottom:14px;right:14px;max-width:calc(100vw - 28px)}}
+@media(prefers-reduced-motion:reduce){.fragrance-card:hover,.case-card:hover .round-arrow,.footer-links a:hover{transform:none}}
