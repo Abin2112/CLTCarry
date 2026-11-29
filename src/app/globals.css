@@ -104,3 +104,63 @@ body{background:#131512;font-size:16px}
 .footer-links a:hover{color:#d1b78f;transform:translateX(4px)}
 @media(max-width:760px){.header.home-header{margin-bottom:-76px}.global-error{bottom:14px;right:14px;max-width:calc(100vw - 28px)}}
 @media(prefers-reduced-motion:reduce){.fragrance-card:hover,.case-card:hover .round-arrow,.footer-links a:hover{transform:none}}
+/* Client campaign film: responsive footage with restrained editorial copy. */
+.film-hero{position:relative;isolation:isolate;overflow:hidden;height:calc(100svh - 34px);min-height:640px;background:#150706;color:#f3eee3}
+.film-hero-poster,.film-hero-video,.film-hero-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.film-hero-poster img,.film-hero-video{width:100%;height:100%;object-fit:cover;object-position:center}
+/* Lower the landscape composition beneath the header; retain the portrait framing. */
+@media(min-width:761px){
+ .film-hero{background:#050100}
+ .film-hero-poster,.film-hero-video{transform:translateY(clamp(64px,10svh,110px));mask-image:linear-gradient(to bottom,transparent,#000 7%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%)}
+}
+.film-hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 25%,transparent 53%,rgba(20,4,4,.72) 100%)}
+.film-hero-content{position:absolute;left:6%;right:6%;bottom:9%;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.film-hero-content .eyebrow{font-size:11px;letter-spacing:.2em;margin:0 0 18px;color:#eee6d6}
+.film-hero-content h1{font-size:clamp(42px,4.7vw,88px);line-height:1.1;letter-spacing:-.035em;margin:0;color:#f3eee3;font-weight:400}
+.film-hero-content h1 em{color:#e8d2ad;white-space:nowrap}
+.film-hero-description{font-size:15px;line-height:1.6;margin:18px 0 0;color:#eee6d6}
+.film-hero-link{display:inline-flex;align-items:center;gap:28px;flex-shrink:0;font-size:14px;padding:16px 0;border-bottom:1px solid #d6c3a0;color:#f3eee3;transition:gap .3s ease}
+.film-hero-link:hover{gap:40px}
+.film-hero-control{position:absolute;right:24px;bottom:20px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #eee6d655;border-radius:50%;background:#10090866;color:#f3eee3;cursor:pointer}
+.film-hero-control:focus-visible,.film-hero-link:focus-visible{outline:2px solid #f3eee3;outline-offset:5px}
+@media(max-width:760px){
+ .film-hero{height:calc(100svh - 28px);min-height:640px}
+ .film-hero-content{left:7%;right:7%;bottom:9%;display:block}
+ .film-hero-content .eyebrow{font-size:9px;margin-bottom:12px}
+ .film-hero-content h1{font-size:clamp(34px,8.4vw,56px)}
+ .film-hero-description{font-size:13px;margin-top:12px}
+ .film-hero-link{font-size:12px;margin-top:12px;padding:12px 0;gap:24px}
+ .film-hero-control{right:18px;bottom:16px;width:36px;height:36px}
+ .film-hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 25%,transparent 54%,rgba(20,4,4,.78) 100%)}
+}
+@media(prefers-reduced-motion:no-preference){.film-hero-content{animation:film-copy-arrive 1s .15s both cubic-bezier(.2,.7,.2,1)}@keyframes film-copy-arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}}
+
+
+/* Shared charcoal / forest palette. Scoped to page content to preserve the footer. */
+main#main{--page-charcoal:#171b16;--page-forest:#244334;--page-panel:#222b24;--page-ivory:#f3eee3;--page-champagne:#d1b78f;--muted:#c2bcae;--line:#465046;color:var(--page-ivory);background-color:var(--page-charcoal)}
+.home-page .marquee{background:#171b16;color:#f3eee3;border-color:#465046}
+.home-page .marquee i{color:#d1b78f}
+.home-page .collection{background:linear-gradient(to bottom,#171b16 0%,#171b16 calc(100% - 160px),#14271f 100%)}
+.home-page .manifesto{background:linear-gradient(180deg,#14271f 0%,#244334 44%,#244334 62%,#171b16 100%)}
+.home-page .manifesto h2 em,.home-page .benefits article>span{color:#d1b78f}
+.home-page .benefits p{color:#f3eee3}
+.home-page .benefits article{border-color:#d1b78f40}
+.home-page .community{background:#f3eee3;color:#171b16}
+.home-page .community h2 em{color:#244334}
+.home-page .community-intro{color:#5d655a}
+.home-page .community-motion{color:#244334;border-color:#7b8776}
+main#main.shop-page{background:#171b16;--muted:#c2bcae;--line:#465046}
+main#main .product-info{background:#171b16}
+main#main .product-description,main#main .builder-description,main#main .selection-message{color:#c2bcae}
+main#main .selection-panel,main#main .order-summary,main#main .checkout-review,main#main .receipt-details,main#main .payment-modal{background:#222b24;border-color:#465046}
+main#main .fragrance-card{background:#222b24;border-color:#465046}
+main#main .fragrance-card.chosen{background:#294333;border-color:#d1b78f}
+main#main .filter-row button.active{background:#244334;border-color:#d1b78f;color:#f3eee3}
+main#main .builder-top .step-active{color:#d1b78f}
+main#main .button.dark{background:#f3eee3;border-color:#f3eee3;color:#171b16}
+main#main .button.dark:hover{background:#dfd3bd;border-color:#dfd3bd;color:#171b16}
+main#main .button.dark:disabled{opacity:.45;cursor:not-allowed}
+main#main .form-grid input,main#main .form-grid select,main#main .form-grid textarea{background:#222b24;border-color:#586356;color:#f3eee3;color-scheme:dark}
+main#main .form-grid input::placeholder,main#main .form-grid textarea::placeholder{color:#b5b9ad;opacity:1}
+main#main .form-grid input:focus,main#main .form-grid select:focus,main#main .form-grid textarea:focus{outline:1px solid #d1b78f;border-color:#d1b78f}
+main#main.information-page>p,main#main.information-page section p,main#main.information-page details p{color:#c2bcae}
