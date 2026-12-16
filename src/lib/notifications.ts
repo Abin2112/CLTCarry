@@ -1,14 +1,16 @@
+import {sendOrderEmail} from './email';
 import { eq, sql } from 'drizzle-orm';
 import { db, mode } from './db';
 import { notifications, orders } from './schema';
 import { money } from './catalog';
 export async function deliverNotifications(){
- if(mode()==='demo')return {processed:0};
+ if(process.env.NOTIFICATIONS_ENABLED!=='true'||mode()==='demo')return {processed:0};
  let processed=0;
  for(let i=0;i<10;i++){
   // Transaction lock prevents concurrent workers from sending the same job.
   const worked=await db().transaction(async tx=>{
-   const[job]=await tx.select().from(notifications).where(sql`${notifications.status} = 'pending' AND ${notifications.nextAttempt} <= now()`).for('update',{skipLocked:true}).limit(1);
+   const channelFilter=process.env.WHATSAPP_ENABLED==='true'?sql`true`:sql`${notifications.channel} = 'email'`;
+   const[job]=await tx.select().from(notifications).where(sql`${notifications.status} = 'pending' AND ${notifications.nextAttempt} <= now() AND ${channelFilter}`).for('update',{skipLocked:true}).limit(1);
    if(!job)return false;
    const[o]=await tx.select().from(orders).where(eq(orders.id,job.orderId));
    if(!o)return false;
@@ -17,8 +19,7 @@ export async function deliverNotifications(){
     const summary=o.quote.lines.map(l=>`${l.quantity} × ${l.case.name}: ${l.perfumes.map(p=>p.name).join(', ')}`).join('\n');
     let response:Response;
     if(job.channel==='email'){
-     if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)throw new Error('Email provider not configured.');
-     response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':job.id},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[o.customer.email],subject:`C*LT — ${o.status==='paid_review'?'payment received, order under review':'your set is confirmed'} · ${o.id}`,text:`Hello ${o.customer.name},\n\nPayment of ${money(o.quote.total)} received.\nOrder ${o.id}\n\n${summary}\n\n${o.status==='paid_review'?'Your selection needs a stock review. Our team will contact you about fulfilment or a refund.':'We will share an update when your order is dispatched.'}\n\nC*LT — Carry your character.`}),signal:AbortSignal.timeout(12000)});
+     response=await sendOrderEmail({to:o.customer.email,subject:`C*LT — ${o.status==='paid_review'?'payment received, order under review':'your set is confirmed'} · ${o.id}`,text:`Hello ${o.customer.name},\n\nPayment of ${money(o.quote.total)} received.\nOrder ${o.id}\n\n${summary}\n\n${o.status==='paid_review'?'Your selection needs a stock review. Our team will contact you about fulfilment or a refund.':'We will share an update when your order is dispatched.'}\n\nC*LT — Carry your character.`,reference:job.id});
     }else{
      const endpoint=process.env.ZOHO_WHATSAPP_ENDPOINT;if(!endpoint||!process.env.ZOHO_API_KEY||!process.env.ZOHO_FROM||!process.env.ZOHO_ORDER_TEMPLATE_KEY)throw new Error('Approved WhatsApp order template/provider not configured.');
      const url=new URL(endpoint);if(url.protocol!=='https:'||!['cpaas.zoho.in','cpaas.zoho.com'].includes(url.hostname))throw new Error('Invalid Zoho endpoint.');

@@ -1,13 +1,38 @@
 'use client';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {useState,useEffect} from 'react';
+import {BagDrawer} from './bag-drawer';
+import {useState,useEffect,useRef} from 'react';
 import {ArrowUpRight,ShoppingBag,Menu,X,ArrowRight} from 'lucide-react';
 import {useStore} from './store-provider';
-export function Header(){const{items,mode,error}=useStore();const path=usePathname();const[open,setOpen]=useState(false);const[scrolled,setScrolled]=useState(false);useEffect(()=>{const update=()=>setScrolled(window.scrollY>24);update();window.addEventListener('scroll',update,{passive:true});return()=>window.removeEventListener('scroll',update);},[path]);useEffect(()=>setOpen(false),[path]);return <>
+export function Header(){const drawer=useRef<HTMLDialogElement>(null);const{items,error}=useStore();const path=usePathname();const[open,setOpen]=useState(false);const[overLight,setOverLight]=useState(false);
+ useEffect(()=>{
+   const header=document.querySelector('header.header');
+   const update=()=>{
+     const bottom=header?.getBoundingClientRect().bottom ?? 0;
+     const gallery=path==='/' ? document.querySelector('.community')?.getBoundingClientRect() : null;
+     const footer=document.querySelector('.footer-top')?.getBoundingClientRect();
+     setOverLight(Boolean((gallery && gallery.top<bottom && gallery.bottom>0) ||
+       (footer && footer.top-65<bottom && footer.bottom>0)));
+   };
+   update();
+   window.addEventListener('scroll',update,{passive:true});
+   window.addEventListener('resize',update);
+   return ()=>{
+     window.removeEventListener('scroll',update);
+     window.removeEventListener('resize',update);
+   };
+ },[path]);
+ useEffect(()=>setOpen(false),[path]);return <>
  <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}><defs><filter id="clt-logo-alpha" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.953 0 0 0 0 0.933 0 0 0 0 0.89 0.5 0.5 0.5 0 -0.25"/></filter></defs></svg>
- <div className="announcement">THREE SCENTS. ONE CASE. EVERY VERSION OF YOU. <span>{mode!=='live'?'PRIVATE PREVIEW · SAMPLE COLLECTION':'CARRY YOUR CHARACTER'}</span></div>
- <header className={path==='/'?'header home-header'+(scrolled||open?' is-scrolled':''):'header'}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="170" height="37"/></Link><Link href="/cart" className="bag-link" aria-label={`Bag, ${items.reduce((n,i)=>n+i.quantity,0)} sets`}><span>Bag</span><ShoppingBag size={19} strokeWidth={1.3}/><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></header>
+ {/* Announcement ticker paused for now.
+ <div className="announcement">3 Plans. 3 Perfumes. 1 case. <span>Carry c*lt</span></div>
+ */}
+ <header className={'header'+(path==='/'?' home-header':'')+(overLight||open?' over-light':'')}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="170" height="37"/></Link><Link href="/cart" aria-haspopup="dialog" onClick={e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!drawer.current?.showModal)return;
+ e.preventDefault();setOpen(false);drawer.current.showModal();
+}} className="bag-link"  aria-label={`Bag, ${items.reduce((n,i)=>n+i.quantity,0)} sets`}><span>Bag</span><ShoppingBag size={19} strokeWidth={1.3}/><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></header>
+ <BagDrawer dialog={drawer}/>
  {error&&<p className="global-error" role="alert">{error}</p>}
  </>;}
 export function Footer(){return <footer className="footer"><div className="footer-top"><div><span className="eyebrow">A LITTLE CASE. A WORLD OF POSSIBILITIES.</span><h2>Take your<br/><em>character</em> with you.</h2><Link href="/shop" className="text-link">Find your colour <ArrowUpRight size={18}/></Link></div><div className="footer-links"><div><span className="eyebrow">DISCOVER</span><Link href="/shop">The collection</Link><Link href="/about">Our story</Link><Link href="/faq">A few answers</Link></div><div><span className="eyebrow">HERE TO HELP</span><Link href="/contact">Contact</Link><Link href="/policies/shipping">Shipping & returns</Link><Link href="/policies/privacy">Privacy</Link><Link href="/policies/terms">Terms of use</Link></div></div></div><Link href="/" className="footer-brand" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="680" height="146"/></Link><div className="footer-bottom"><span>© {new Date().getFullYear()} C*LT. CARRY YOUR CHARACTER.</span><span>CONSIDERED IN EVERY DETAIL.</span><button onClick={()=>{localStorage.removeItem('clt-analytics');window.dispatchEvent(new Event('clt-consent-reset'));}} className="plain-button">Cookie preferences</button></div></footer>;}

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq, desc } from 'drizzle-orm';
+import {applyCoupon,listCoupons} from '@/lib/coupons';
+import {quote,shippingPaise} from '@/lib/catalog';
 import { catalogue, publicCatalogue, createOrder, getOrder, publicOrder, simulate, confirmPayment, reconcileOrders } from '@/lib/store';
 import { body, requireOrigin, limit, hash, safeEqual, validSignature, requireAdmin, signAdmin } from '@/lib/security';
 import { mode, db } from '@/lib/db';
-import { notifications, orders, products } from '@/lib/schema';
+import { notifications, orders, products, coupons } from '@/lib/schema';
 import { deliverNotifications } from '@/lib/notifications';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -16,7 +18,7 @@ type Context={params:Promise<{path:string[]}>};
 export async function GET(req:Request,ctx:Context){try{const p=(await ctx.params).path;
  if(p[0]==='catalog')return json(await publicCatalogue());
  if(p[0]==='orders'&&p[1])return json(publicOrder(await getOrder(p[1],req.headers.get('x-order-token')||'')));
- if(p[0]==='admin'){requireAdmin(req);if(mode()==='demo')return json({catalogue:await catalogue(),orders:[],notifications:[],demo:true});return json({catalogue:await catalogue(),orders:await db().select({id:orders.id,status:orders.status,customer:orders.customer,quote:orders.quote,createdAt:orders.createdAt,tracking:orders.tracking,fulfilment:orders.fulfilment,mode:orders.mode}).from(orders).orderBy(desc(orders.createdAt)).limit(100),notifications:await db().select().from(notifications).limit(100),demo:false});}
+ if(p[0]==='admin'){requireAdmin(req);if(mode()==='demo')return json({catalogue:await catalogue(),coupons:await listCoupons(),orders:[],notifications:[],demo:true});return json({catalogue:await catalogue(),coupons:await listCoupons(),orders:await db().select({id:orders.id,status:orders.status,lastPaymentFailure:orders.lastPaymentFailure,customer:orders.customer,quote:orders.quote,createdAt:orders.createdAt,tracking:orders.tracking,fulfilment:orders.fulfilment,mode:orders.mode}).from(orders).orderBy(desc(orders.createdAt)).limit(100),notifications:await db().select().from(notifications).limit(100),demo:false});}
  return json({error:'Not found.'},404);
 }catch(e){return failure(e);}}
 export async function POST(req:Request,ctx:Context){const p=(await ctx.params).path;try{
@@ -26,7 +28,7 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
   const secret=process.env.RAZORPAY_WEBHOOK_SECRET;const signature=req.headers.get('x-razorpay-signature')||'';
   if(!secret||!validSignature(raw,signature,secret))return json({error:'Invalid signature.'},401);
   const payload=JSON.parse(raw);const payment=payload.payload?.payment?.entity;
-  if(['payment.captured','order.paid'].includes(payload.event)&&payment?.id)await confirmPayment(payment.id,req.headers.get('x-razorpay-event-id')||hash(raw));
+  if(['payment.captured','order.paid','payment.failed'].includes(payload.event)&&payment?.id)await confirmPayment(payment.id,req.headers.get('x-razorpay-event-id')||hash(raw));
   return json({received:true});
  }
  if(p[0]==='jobs'){
@@ -42,6 +44,23 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
  if(p[0]==='admin'&&p[1]==='logout'){const res=json({ok:true});res.cookies.delete('clt_admin');return res;}
  if(p[0]==='admin'){
   requireAdmin(req);if(mode()==='demo')return json({error:'Demo catalogue is read-only. Configure Neon to save changes.'},400);
+  if(p[1]==='coupons'){
+   const {action,code,rupees,enabled}=z.object({
+    action:z.enum(['create','update']),
+    code:z.string().trim().min(1).max(40).regex(/^[a-zA-Z0-9_-]+$/,'Use letters, numbers, hyphens or underscores.').toUpperCase(),
+    rupees:z.number().int().positive().max(100000),
+    enabled:z.boolean()
+   }).strict().parse(await body(req));
+   const values={amount:rupees*100,enabled};
+   if(action==='create'){
+    const created=await db().insert(coupons).values({code,...values}).onConflictDoNothing().returning();
+    if(!created.length)return json({error:'That coupon already exists.'},409);
+   }else{
+    const updated=await db().update(coupons).set(values).where(eq(coupons.code,code)).returning();
+    if(!updated.length)return json({error:'Coupon not found.'},404);
+   }
+   return json({ok:true});
+  }
   if(p[1]==='product'){
    const d=z.object({id:z.string(),price:z.number().int().min(0).max(10000000),stock:z.number().int().min(0).max(100000),sample:z.boolean(),volumeMl:z.number().positive().max(1000).nullable().optional()}).parse(await body(req));
    await db().transaction(async tx=>{const[current]=await tx.select().from(products).where(eq(products.id,d.id)).for('update');if(!current)throw new Error('Invalid product.');const data={...current.data,price:d.price,stock:d.stock,sample:d.sample,...(current.kind==='perfume'?{volumeMl:d.volumeMl??null}:{})};await tx.update(products).set({data,stock:d.stock}).where(eq(products.id,d.id));});return json({ok:true});
@@ -53,11 +72,18 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
   }
   if(p[1]==='run-jobs')return json({reconciliation:await reconcileOrders(),notifications:await deliverNotifications()});
  }
+ const couponCode=z.string().trim().min(1).max(40);
+ if(p[0]==='coupon'){
+  await limit('coupon-global',120,60);
+  const data=z.object({items:z.array(item).min(1).max(10),coupon:couponCode}).parse(await body(req));
+  const priced=await applyCoupon(quote(data.items,await catalogue(),shippingPaise),data.coupon);
+  return json({coupon:priced.coupon,total:priced.total});
+ }
  if(p[0]==='checkout'){
   await limit('checkout-global',100,60);
-  const data=z.object({items:z.array(item).min(1).max(10),customer,idempotency:z.uuid(),access:z.string().regex(/^[a-f0-9]{64}$/)}).parse(await body(req));
+  const data=z.object({items:z.array(item).min(1).max(10),customer,coupon:couponCode.optional(),expectedTotal:z.number().int().positive().optional(),idempotency:z.uuid(),access:z.string().regex(/^[a-f0-9]{64}$/)}).parse(await body(req));
   await limit('checkout:'+data.customer.email,10,600);
-  const o=await createOrder(data.items,data.customer,data.idempotency,data.access);
+  const o=await createOrder(data.items,data.customer,data.idempotency,data.access,data.coupon,data.expectedTotal);
   return json({id:o.id,amount:o.quote.total,currency:'INR',mode:o.mode,status:o.status,razorpayOrderId:o.razorpayOrderId,keyId:mode()==='demo'?null:process.env.RAZORPAY_KEY_ID});
  }
  if(p[0]==='payments'&&p[1]==='verify'){

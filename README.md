@@ -6,7 +6,7 @@ Next.js / TypeScript storefront, PostgreSQL through Neon + Drizzle, Razorpay int
 
 Run `npm install`, then `npm run dev`. Open http://127.0.0.1:3000. Without configuration, development runs in DEMO mode: sample catalogue, temporary in-memory orders, simulated success/failure, no external messages and no charge. Demo orders disappear when the process restarts. Do not use demo mode for customer orders.
 
-The flow is Home → Shop → case detail → choose three distinct perfumes → bag → Indian delivery/contact details → demo payment → confirmation. Case and perfumes have separate prices. Unset shipping is displayed as “To be confirmed”; demo/test totals use zero shipping explicitly. Live checkout blocks unset shipping.
+The flow is Home → Shop → case detail → choose three distinct perfumes → bag → Indian delivery/contact details → demo payment → confirmation. Each set starts at INR 500 for the case plus INR 999 for three distinct perfumes. Selected upgrades apply per set. Shipping is INR 69 once per order. Edit saved prices in admin. Set each image field in src/lib/fragrances.ts to a Cloudinary delivery URL. Empty fields show a vial placeholder.
 
 ## Connect Neon and Razorpay Test Mode
 
@@ -26,9 +26,9 @@ Set ADMIN_PASSWORD (at least 16 characters) and SESSION_SECRET (at least 32 rand
 
 ## Notifications
 
-Live email uses Resend with RESEND_API_KEY and a verified EMAIL_FROM. WhatsApp uses the existing Zoho connection. Confirm the correct regional endpoint and payload with Zoho; configure ZOHO_WHATSAPP_ENDPOINT, ZOHO_API_KEY, ZOHO_FROM and an approved Utility ZOHO_ORDER_TEMPLATE_KEY. Template variables: customer_name, order_id, amount, order_status. OTP authentication approval does not replace Utility template approval.
+Live email uses Zoho CPaaS with ZOHO_EMAIL_API_KEY, ZOHO_EMAIL_ENDPOINT (the exact regional /v1.1/email URL from the agent API sample), a verified bare EMAIL_FROM address and optional EMAIL_FROM_NAME. Get the email-channel key from Agents > agent_1 > SMTP/API > API Setup. Verify the sender domain in Configuration > Email using the DNS records supplied by Zoho. No account password is needed. WhatsApp is on hold: WHATSAPP_ENABLED defaults to false, checkout does not offer WhatsApp opt-in, and queued WhatsApp jobs remain untouched while disabled. Reintroduce consent UI and verify the adapter before enabling later. The retained WhatsApp adapter uses the existing Zoho connection. Confirm the correct regional endpoint and payload with Zoho; configure ZOHO_WHATSAPP_ENDPOINT, ZOHO_API_KEY, ZOHO_FROM and an approved Utility ZOHO_ORDER_TEMPLATE_KEY. Template variables: customer_name, order_id, amount, order_status. OTP authentication approval does not replace Utility template approval.
 
-Notifications are separate from payment. Failed jobs retry with backoff up to five attempts. “Accepted” means accepted by the provider, not delivered; delivery-receipt integration remains a launch follow-up. Resend has an idempotency key; Zoho delivery cannot promise exactly-once behaviour after an ambiguous network timeout. Review failed jobs before manual resend.
+Notifications are separate from payment. Failed jobs retry with backoff up to five attempts. “Accepted” means accepted by the provider, not delivered; delivery-receipt integration remains a launch follow-up. Zoho email includes client_reference for tracing, not guaranteed deduplication. Zoho delivery cannot promise exactly-once behaviour after an ambiguous network timeout. Review failed jobs before manual resend.
 
 ## Design and assets
 
@@ -36,7 +36,7 @@ Dark oxblood, forest green and near-black surfaces with ivory typography. Locall
 
 ## Launch requirements
 
-Confirm case pricing, perfume prices/volumes, duplicate-fragrance policy, shipping/tax treatment, stock, dispatch estimates, final media, seller/support identity and approved policies. Replace all sample catalogue rows and draft policy copy. Set SHIPPING_PAISE and LIVE_LAUNCH_APPROVED=true only after review. Use separate live database/keys/webhook secret, verify live webhook and scheduler, establish backups and monitoring. Never enable live mode solely to bypass preview restrictions.
+Confirm case pricing, perfume prices/volumes, duplicate-fragrance policy, shipping/tax treatment, stock, dispatch estimates, final media, seller/support identity and approved policies. Replace all sample catalogue rows and draft policy copy. Set LIVE_LAUNCH_APPROVED=true only after review. Use separate live database/keys/webhook secret, verify live webhook and scheduler, establish backups and monitoring. Never enable live mode solely to bypass preview restrictions.
 
 Existing waitlist/referral CSV data remains in the PHP site. Domain cutover and referral migration are not implemented. Refunds are currently handled by the merchant in Razorpay; automated refund reconciliation is not implemented. Late paid orders with unavailable stock are flagged `paid_review`. Payment-provider timeouts can require manual reconciliation. The project is not yet approved for production payments.
 
@@ -45,3 +45,10 @@ Host on a supported Hostinger Node.js plan or another Next.js server runtime; co
 ## Validation
 
 `npm test` exercises pricing, invalid selections, inventory aggregation, signatures, origin checks, demo idempotency and private order access. `npm run build` runs production compilation and TypeScript checking. Browser and connected-provider acceptance tests should be completed before launch.
+
+## Connected payment test setup
+Local `.env.local` holds the test configuration (ignored by Git). Email and WhatsApp must stay disabled with NOTIFICATIONS_ENABLED=false and WHATSAPP_ENABLED=false. Payment completion does not enqueue notifications while disabled.
+Visit /admin using ADMIN_PASSWORD from the local environment file to see saved orders and last failed payment references. A failed attempt does not make an order terminal: Razorpay permits retries, and only captured payment verified server-side marks it paid. Pending orders expire after their hold window when reconciliation runs.
+Configure the test webhook /api/webhooks/razorpay with the local RAZORPAY_WEBHOOK_SECRET and events payment.captured, order.paid, payment.failed. Configure the scheduler or use the admin reconciliation button to refresh pending payments and release expired stock. Neither scheduler nor hosted environment has been provisioned by local setup.
+For Netlify copy the server environment values privately, set APP_URL to the exact deployed HTTPS origin, and redeploy. Never commit .env.local. Test cards and an actual successful/failed browser checkout must be verified before live launch.
+Optional `npx tsx scripts/payment-smoke.ts` creates a labelled unpaid test order (and a temporary stock reservation); only run against the dedicated test database. It does not charge money or send messages.

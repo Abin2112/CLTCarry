@@ -1,7 +1,7 @@
 'use client';
 import {useId} from 'react';
 import type {CaseItem} from '@/lib/catalog';
-export function CaseArt({item,open=false,className=''}:{item:CaseItem;open?:boolean;className?:string}){
+export function CaseArt({item,open=false,className=''}:{item:Pick<CaseItem,'name'|'color'|'accent'>;open?:boolean;className?:string}){
  const uid=useId().replace(/:/g,'');
  return <svg className={'case-art '+className} viewBox="0 0 380 480" role="img" aria-label={`${item.name} C*LT case, illustrative render${open?', open with three atomisers':''}`}>
   <defs>

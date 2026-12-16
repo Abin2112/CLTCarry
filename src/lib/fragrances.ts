@@ -1,0 +1,23 @@
+// Set image to a Cloudinary HTTPS URL. Upgrade defaults are in rupees. Admin prices override them.
+export const fragrances = [
+  {"id": "hawas", "brand": "Rasasi", "name": "Hawas Ice", "family": ["Fresh", "Sweet", "Fruity"], "upgrade": 0, "image": ""},
+  {"id": "khamrah", "brand": "Lattafa", "name": "Khamrah Qahwa", "family": ["Sweet", "Gourmand"], "upgrade": 0, "image": ""},
+  {"id": "supremacy", "brand": "Afnan", "name": "Supremacy Collector’s Edition", "family": ["Fresh", "Sweet", "Woody"], "upgrade": 0, "image": ""},
+  {"id": "club", "brand": "Armaf", "name": "Club de Nuit", "family": ["Fresh", "Spicy", "Fruity"], "upgrade": 0, "image": ""},
+  {"id": "lion", "brand": "Rayhaan", "name": "Lion", "family": ["Sweet", "Woody", "Fresh"], "upgrade": 0, "image": ""},
+  {"id": "aquatica", "brand": "Rayhaan", "name": "Aquatica", "family": ["Fresh", "Sweet", "Fruity"], "upgrade": 0, "image": ""},
+  {"id": "cool-water", "brand": "Davidoff", "name": "Cool Water", "family": ["Fresh", "Woody"], "upgrade": 0, "image": ""},
+  {"id": "raw", "brand": "Skinn by Titan", "name": "Raw", "family": ["Fresh", "Fruity", "Woody"], "upgrade": 0, "image": ""},
+  {"id": "voyage", "brand": "Nautica", "name": "Voyage EDT", "family": ["Fresh", "Fruity", "Woody"], "upgrade": 0, "image": ""},
+  {"id": "wisal", "brand": "Ajmal", "name": "Wisal Dhahab", "family": ["Fresh", "Woody", "Oud"], "upgrade": 99, "image": ""},
+  {"id": "eros", "brand": "Versace", "name": "Eros EDT", "family": ["Fresh", "Sweet", "Woody"], "upgrade": 199, "image": ""},
+  {"id": "wanted", "brand": "Azzaro", "name": "The Most Wanted Parfum", "family": ["Sweet", "Woody", "Gourmand"], "upgrade": 249, "image": ""},
+  {"id": "good-girl", "brand": "Carolina Herrera", "name": "Good Girl", "family": ["Sweet", "Gourmand", "Floral"], "upgrade": 299, "image": ""},
+  {"id": "spicebomb", "brand": "Viktor & Rolf", "name": "Spicebomb", "family": ["Fresh", "Spicy", "Leathery"], "upgrade": 299, "image": ""},
+  {"id": "homme", "brand": "Prada", "name": "L’Homme", "family": ["Spicy", "Woody", "Fresh"], "upgrade": 349, "image": ""},
+  {"id": "le-male", "brand": "Jean Paul Gaultier", "name": "Le Male", "family": ["Sweet", "Woody", "Gourmand"], "upgrade": 349, "image": ""},
+  {"id": "stronger", "brand": "Emporio Armani", "name": "Stronger With You Intensely", "family": ["Sweet", "Spicy", "Gourmand"], "upgrade": 399, "image": ""},
+  {"id": "ombre", "brand": "Tom Ford", "name": "Ombré Leather", "family": ["Oud", "Leathery", "Spicy"], "upgrade": 599, "image": ""},
+  {"id": "sauvage", "brand": "Dior", "name": "Sauvage EDP", "family": ["Fresh", "Spicy", "Woody"], "upgrade": 649, "image": ""},
+  {"id": "y", "brand": "YSL", "name": "Y EDP", "family": ["Fresh", "Sweet"], "upgrade": 349, "image": ""},
+];

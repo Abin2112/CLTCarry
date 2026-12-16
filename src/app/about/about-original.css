@@ -365,7 +365,16 @@
 .clt-about .about-case-art img{mix-blend-mode:screen}
 
 /* Forest storytelling treatment, with the original content and layout retained. */
-main#main.clt-about{--about-bg:#171b16;--about-cream:#f3eee3;--about-muted:#c2bcae;--about-rule:#465046;--about-red:#d1b78f;--about-heading-red:#d1b78f;background:linear-gradient(180deg,#171b16 0%,#171b16 38%,#1d3428 70%,#171b16 100%)}
+main#main.clt-about {
+  --about-bg:#050505;
+  --about-cream:#fff3e2;
+  --about-muted:#efcbb9;
+  --about-rule:#ffffff38;
+  --about-red:#ffb18c;
+  --about-heading-red:#ffb18c;
+  background:var(--about-bg);
+  color:var(--about-cream);
+}
 .clt-about .original-feature-grid:before{background:linear-gradient(transparent,#d1b78f55 22%,#d1b78f55 78%,transparent)}
 .clt-about .original-feature-grid:after{background:linear-gradient(90deg,transparent,#d1b78f55 15%,#d1b78f55 85%,transparent)}
 @media(max-width:359px){.clt-about .original-feature-grid li+li{border-color:#465046}}

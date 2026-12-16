@@ -1,26 +1,17 @@
 export type CaseItem = { id: string; name: string; color: string; accent: string; price: number; stock: number; description: string; sample: boolean };
-export type Perfume = { id: string; brand: string; name: string; family: string[]; notes: string; price: number; stock: number; color: string; volumeMl: number | null; sample: boolean };
-export type Catalogue = { cases: CaseItem[]; perfumes: Perfume[] };
+export type Perfume = { image:string; id: string; brand: string; name: string; family: string[]; notes: string; price: number; stock: number; color: string; volumeMl: number | null; sample: boolean };
+export type Catalogue = { trio:CaseItem; cases: CaseItem[]; perfumes: Perfume[] };
 export type SetItem = { id: string; caseId: string; perfumeIds: string[]; quantity: number };
-export const sampleCatalogue: Catalogue = {
-  cases: [
-    { id:'oxblood',name:'Oxblood',color:'#67232a',accent:'#b56c60',price:49900,stock:20,description:'A deep red. A little dramatic. Entirely yours.',sample:true },
-    { id:'forest',name:'Forest',color:'#30483b',accent:'#78947a',price:49900,stock:20,description:'An earthy green for wherever the day takes you.',sample:true },
-    { id:'noir',name:'Noir',color:'#242322',accent:'#77736c',price:49900,stock:20,description:'Understated black. An everyday signature.',sample:true },
-    { id:'espresso',name:'Espresso',color:'#654433',accent:'#ac8163',price:49900,stock:20,description:'Warm brown with a quietly distinctive character.',sample:true }
-  ],
-  perfumes: [
-    {id:'hawas',brand:'Rasasi',name:'Hawas Ice',family:['Fresh','Fruity'],notes:'Citrus · Plum · Musk',price:29900,stock:40,color:'#b4c7cd',volumeMl:null,sample:true},
-    {id:'supremacy',brand:'Afnan',name:'Supremacy Collector’s Edition',family:['Fresh','Woody'],notes:'Pineapple · Moss · Amber',price:34900,stock:40,color:'#d0b88d',volumeMl:null,sample:true},
-    {id:'club',brand:'Armaf',name:'Club de Nuit',family:['Woody','Spicy'],notes:'Citrus · Birch · Musk',price:29900,stock:40,color:'#777a6e',volumeMl:null,sample:true},
-    {id:'khamrah',brand:'Lattafa',name:'Khamrah Qahwa',family:['Sweet','Gourmand'],notes:'Coffee · Cinnamon · Vanilla',price:34900,stock:40,color:'#b4815c',volumeMl:null,sample:true},
-    {id:'sauvage',brand:'Dior',name:'Sauvage EDP',family:['Fresh','Spicy'],notes:'Bergamot · Pepper · Amber',price:69900,stock:30,color:'#677e89',volumeMl:null,sample:true},
-    {id:'le-male',brand:'Jean Paul Gaultier',name:'Le Male',family:['Sweet','Woody'],notes:'Lavender · Mint · Vanilla',price:54900,stock:30,color:'#83a4a2',volumeMl:null,sample:true},
-    {id:'y',brand:'Yves Saint Laurent',name:'Y EDP',family:['Fresh','Woody'],notes:'Apple · Sage · Cedar',price:74900,stock:30,color:'#71877a',volumeMl:null,sample:true},
-    {id:'eros',brand:'Versace',name:'Eros EDT',family:['Fresh','Sweet'],notes:'Mint · Green apple · Tonka',price:49900,stock:30,color:'#6caaa2',volumeMl:null,sample:true}
-  ]
+import {exclusiveDrop} from './exclusive-drop';
+import {fragrances} from './fragrances';
+export const shippingPaise=6900;
+export const sampleCatalogue:Catalogue={
+ cases:exclusiveDrop.map(c=>({...c,price:50000,description:'Three fragrances in one case.',sample:true,stock:20})),
+ perfumes:fragrances.map(p=>({...p,price:p.upgrade*100,notes:p.family.join(' · '),color:'#b99768',sample:true,stock:30,volumeMl:null})),
+ trio:{id:'trio-base',name:'Perfume trio',price:99900,stock:0,sample:false,color:'',accent:'',description:''}
 };
-export const money = (paise:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(paise / 100);
+export const supplement=(price:number)=>price?'+'+money(price):'Included';
+export const money = (paise:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:paise%100?2:0}).format(paise / 100);
 export function quote(items:SetItem[],catalogue:Catalogue,shipping:number) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 10) throw new Error('Add between 1 and 10 sets to your bag.');
   const lines = items.map(item => {
@@ -30,11 +21,22 @@ export function quote(items:SetItem[],catalogue:Catalogue,shipping:number) {
     const perfumes = item.perfumeIds.map(id=>catalogue.perfumes.find(p=>p.id===id));
     if (!c || perfumes.some(p=>!p)) throw new Error('One of your selections is no longer available.');
     const ps=perfumes as Perfume[];
-    const unitPrice = c.price + ps.reduce((n,p)=>n+p.price,0);
-    return { ...item, case:c, perfumes:ps, unitPrice, total:unitPrice*item.quantity };
+    const trioPrice=catalogue.trio.price;
+    const unitPrice = c.price + trioPrice + ps.reduce((n,p)=>n+p.price,0);
+    return { ...item, case:c, perfumes:ps, trioPrice, unitPrice, total:unitPrice*item.quantity };
   });
   if (!Number.isSafeInteger(shipping) || shipping < 0) throw new Error('Shipping is not configured.');
   const subtotal=lines.reduce((n,l)=>n+l.total,0);
   return { lines, subtotal, shipping, total:subtotal+shipping, currency:'INR' as const };
 }
-export type Quote = ReturnType<typeof quote>;
+export type Quote = ReturnType<typeof quote> & {coupon?:{code:string;discount:number}};
+
+export function saveSet(items:SetItem[], item:SetItem) {
+  const previous=items.find(i=>i.id===item.id) ?? items.find(i=>
+    i.caseId===item.caseId && i.perfumeIds.length===item.perfumeIds.length &&
+    i.perfumeIds.every(id=>item.perfumeIds.includes(id))
+  );
+  if(!previous)return [...items,item].slice(-10);
+  return [...items.filter(i=>i.id!==previous.id),
+    {...item,id:previous.id,quantity:previous.quantity}];
+}
