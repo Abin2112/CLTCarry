@@ -11,7 +11,7 @@ type PaymentResult={razorpay_payment_id:string;razorpay_signature:string};
 declare global{interface Window{Razorpay?:new(options:Record<string,unknown>)=>{open:()=>void;on:(name:string,fn:()=>void)=>void};}}
 const states=['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
 async function loadRazorpay(){if(window.Razorpay)return;await new Promise<void>((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=()=>resolve();s.onerror=()=>reject(new Error('Payment checkout could not load. Please retry.'));document.head.appendChild(s);});}
-export default function Checkout(){const{items,remove,catalogue,mode,shipping,loaded,coupon:{active,checking}}=useStore();const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[demo,setDemo]=useState<{id:string;access:string}|null>(null);const attempt=useRef<{fingerprint:string;id:string;access:string}|null>(null);const router=useRouter();let q:Quote|undefined;try{q=quote(items,catalogue,shipping??shippingPaise);}catch{}
+export default function Checkout(){const{items,remove,catalogue,mode,shipping,loaded,error:catalogueError,coupon:{active,checking}}=useStore();const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[demo,setDemo]=useState<{id:string;access:string}|null>(null);const attempt=useRef<{fingerprint:string;id:string;access:string}|null>(null);const router=useRouter();let q:Quote|undefined;try{q=quote(items,catalogue,shipping??shippingPaise);}catch{}
 
 
  const payable=(q?.total??0)-(active?.discount??0);
@@ -27,6 +27,8 @@ export default function Checkout(){const{items,remove,catalogue,mode,shipping,lo
   }catch(err){setError(err instanceof Error?err.message:'Checkout unavailable.');setBusy(false);}
  }
  async function simulate(result:'success'|'failed'){if(!demo)return;setBusy(true);try{const r=await fetch('/api/payments/simulate',{method:'POST',headers:{'Content-Type':'application/json','x-order-token':demo.access},body:JSON.stringify({id:demo.id,result})});const d=await r.json();if(!r.ok)throw new Error(d.error);if(result==='success')router.push('/order/'+demo.id);else{setDemo(null);attempt.current=null;setError('Demo payment failed. Your bag has been kept so you can retry.');}}catch(e){setError(e instanceof Error?e.message:'Simulation failed.');}finally{setBusy(false);}}
+ if(!loaded)return <main id="main" className="empty purchase-page" role="status">{catalogueError||'Loading your bag…'}</main>;
+ if(!q&&items.length)return <main id="main" className="empty purchase-page"><p role="alert">We couldn’t price your set. Check your selections in the bag.</p><Link href="/cart" className="button dark">Review your bag</Link></main>;
  if(!q)return <main id="main" className="empty purchase-page"><h1>First, make it <em>yours.</em></h1><Link href="/shop" className="button dark">Build your set <ArrowRight size={18}/></Link></main>;
  const editUrl=(line:Quote['lines'][number])=>'/build?'+new URLSearchParams({case:line.caseId,edit:line.id});
  const latest=q.lines[q.lines.length-1];

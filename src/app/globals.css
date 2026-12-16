@@ -444,3 +444,6 @@ html:has(.bag-drawer[open]) {overflow:hidden}
   body:has(.selection-panel) .whatsapp-support {bottom:calc(132px + env(safe-area-inset-bottom))}
   body:has(.consent) .whatsapp-support {bottom:calc(174px + env(safe-area-inset-bottom))}
 }
+@media(max-width:760px){
+  body:has(.builder-page) .consent {top:calc(80px + env(safe-area-inset-top));bottom:auto}
+}
