@@ -13,6 +13,11 @@ const photos = {
   },
 } as const;
 
+// Add up to three Cloudinary paths and accessible labels per case after approval.
+export const extraFrames:Record<string,{path:string;label:string}[]>={};
+export const authenticityUrl:string='';
+export const caseStory:Record<string,string>={};
+
 // Shared storefront variants.
 const colours = [
   {colourName:'Green',slug:'ferrous-green',tone:'forest',color:'#30483b',accent:'#78947a'},

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq, desc } from 'drizzle-orm';
 import {applyCoupon,listCoupons} from '@/lib/coupons';
-import {quote,shippingPaise} from '@/lib/catalog';
+import {quote,shippingPaise,sampleCatalogue} from '@/lib/catalog';
 import { catalogue, publicCatalogue, createOrder, getOrder, publicOrder, simulate, confirmPayment, reconcileOrders } from '@/lib/store';
 import { body, requireOrigin, limit, hash, safeEqual, validSignature, requireAdmin, signAdmin } from '@/lib/security';
 import { mode, db } from '@/lib/db';
@@ -51,6 +51,7 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
     rupees:z.number().int().positive().max(100000),
     enabled:z.boolean()
    }).strict().parse(await body(req));
+   if(code==='WELCOME10'||code==='CART15')return json({error:'That code is reserved for an automatic discount.'},409);
    const values={amount:rupees*100,enabled};
    if(action==='create'){
     const created=await db().insert(coupons).values({code,...values}).onConflictDoNothing().returning();
@@ -62,8 +63,20 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
    return json({ok:true});
   }
   if(p[1]==='product'){
-   const d=z.object({id:z.string(),price:z.number().int().min(0).max(10000000),stock:z.number().int().min(0).max(100000),sample:z.boolean(),volumeMl:z.number().positive().max(1000).nullable().optional()}).parse(await body(req));
-   await db().transaction(async tx=>{const[current]=await tx.select().from(products).where(eq(products.id,d.id)).for('update');if(!current)throw new Error('Invalid product.');const data={...current.data,price:d.price,stock:d.stock,sample:d.sample,...(current.kind==='perfume'?{volumeMl:d.volumeMl??null}:{})};await tx.update(products).set({data,stock:d.stock}).where(eq(products.id,d.id));});return json({ok:true});
+   const price=z.number().int().min(0).max(10000000);
+   const d=z.object({id:z.string(),price,price10:price.optional(),previousStock:z.number().int().nonnegative(),stock:z.number().int().min(0).max(100000),sample:z.boolean()}).parse(await body(req));
+   const base=[sampleCatalogue.trio,...sampleCatalogue.cases,...sampleCatalogue.perfumes].find(p=>p.id===d.id);
+   if(!base || (base.price10===undefined)!==(d.price10===undefined))return json({error:'Check the product and both size prices.'},400);
+   const kind='brand' in base?'perfume':base.id==='trio-base'?'pricing':'case';
+   if((kind==='case'&&d.price<49900)||(kind==='pricing'&&Math.min(d.price,d.price10!)<100000))
+     return json({error:'Minimum case price is ₹499 and minimum trio price is ₹1,000.'},400);
+   const {previousStock,...values}=d;
+   const data={...base,...values,bundlePricing:true};
+   const saved=await db().insert(products).values({id:d.id,kind,data,stock:d.stock})
+    .onConflictDoUpdate({target:products.id,set:{data,stock:d.stock},setWhere:eq(products.stock,previousStock)})
+    .returning({id:products.id});
+   if(!saved.length)return json({error:'Inventory changed. Refresh the catalogue before saving.'},409);
+   return json({ok:true});
   }
   if(p[1]==='fulfilment'){
    const d=z.object({id:z.string(),tracking:z.string().trim().max(200),fulfilment:z.enum(['unfulfilled','processing','shipped','delivered'])}).parse(await body(req));

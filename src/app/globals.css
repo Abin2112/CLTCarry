@@ -39,9 +39,9 @@ body{background:#131512;font-size:16px}
 .home-page .community>.eyebrow,.home-page .community>h2,.home-page .community-intro{padding-left:6%;padding-right:6%}
 .community-motion{border:0;border-bottom:1px solid #998b76;background:none;color:#493d30;padding:8px 0;margin:0 0 28px;font-size:12px;display:inline-flex;gap:18px;align-items:center}
 .community-window{overflow:hidden;width:100%}
-.community-track{display:flex;width:max-content;animation:community-drift 38s linear infinite}
+.community-track{display:flex;width:max-content;animation:community-drift 100s linear infinite}
 .home-page .editorial-grid{display:flex;flex:none;width:max-content;gap:24px;padding:0 24px 0 0;margin:0;overflow:visible}
-.home-page .editorial-tile{flex:none;width:clamp(280px,29vw,460px);min-width:0;aspect-ratio:.85;border-radius:26px;padding:28px}
+.home-page .editorial-tile{flex:none;width:clamp(280px,29vw,460px);min-width:0;aspect-ratio:.85;border-radius:26px;padding:0;background:#180606}
 .home-page .tile-ivory{background:linear-gradient(145deg,#c9bda3,#e5dac4);color:#492b25}
 .home-page .tile-green{background:radial-gradient(ellipse at top,#60725b,#203e2e)}
 .home-page .tile-brown{background:linear-gradient(145deg,#9b7759,#4b3527)}
@@ -447,3 +447,57 @@ html:has(.bag-drawer[open]) {overflow:hidden}
 @media(max-width:760px){
   body:has(.builder-page) .consent {top:calc(80px + env(safe-area-inset-top));bottom:auto}
 }
+
+/* Bundle pricing and mobile scent selection */
+.bundle-prices {display:grid;gap:7px;margin:12px 0;font-size:14px;line-height:1.4}
+.bundle-prices>div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 12px}
+.bundle-prices strong {white-space:nowrap}
+.bundle-prices del {opacity:.75;font-weight:400;margin-right:4px}
+.fragrance-info .upgrade-price {display:inline-block;padding:5px 10px;background:#ffdbb4;color:#39110b;border:1px solid #ffe9ce;border-radius:5px}
+.welcome-note {font-size:13px;line-height:1.4;text-align:center;margin:14px 0 10px;color:#ffe0c2}
+.pinned-trio {display:none}
+@media(max-width:760px){
+ main#main.builder-page {padding-bottom:calc(236px + env(safe-area-inset-bottom))}
+ .selection-panel {padding-bottom:calc(10px + env(safe-area-inset-bottom));max-height:78svh;overflow:auto}
+ .pinned-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pinned-trio>* {background:#fff5e711;border:1px solid #fff5e74a;border-radius:5px;padding:6px;color:inherit;text-align:left;font-size:12px}
+ .pinned-trio button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-content:space-between}
+ .pinned-trio button span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+ .pinned-trio small {color:#ffcf9f;font-size:11px}
+ .welcome-note {font-size:12px;margin:7px 0}
+ body:has(.builder-page) .whatsapp-support {bottom:calc(222px + env(safe-area-inset-bottom))}
+ body:has(.selection-panel.expanded) .whatsapp-support {visibility:hidden}
+ .drop-detail .gallery-tabs:has(button:nth-child(3)) {gap:3px;padding:4px 8px}
+ .drop-detail .gallery-tabs:has(button:nth-child(3)) button {min-width:36px}
+}
+/* Checkout */
+main#main.purchase-page.checkout-page {
+ --line:#faf4df47;--muted:#dadfce;color:#fff9ea;
+ background:linear-gradient(140deg,#102e25,#1a4033 58%,#102a23);
+}
+main#main.checkout-page.purchase-page h1 em {color:#ccd8a7}
+main#main.checkout-page.purchase-page .form-grid :is(input,select,textarea) {
+ background:#fffaf0;color:#143327;color-scheme:light;border-color:#e9e4d5;
+}
+main#main.checkout-page .form-grid input::placeholder {color:#636d61}
+main#main.checkout-page .checkout-form :is(label,.checkbox,.phone-input span,.fine-print) {color:#fff9ea}
+main#main.checkout-page .checkout-form .button.dark {background:#e8edcc;color:#133428}
+main#main.checkout-page.purchase-page .checkout-review {
+ --line:#22413240;--muted:#465b4e;background:#faf6e9;color:#143327;
+}
+main#main.checkout-page .checkout-review :is(h2,h3,p,dt,dd,.text-link,.remove-set) {color:inherit}
+main#main.checkout-page.purchase-page .checkout-review h2 em {color:#53704a}
+main#main.checkout-page .checkout-review .checkout-coupon input {background:#fffdf6;color:#143327;border-color:#708073}
+main#main.checkout-page .checkout-coupon input::placeholder {color:#465b4e}
+.checkout-page .checkout-coupon button {background:#16392d;color:#fff9ea}
+.checkout-review .bundle-prices {font-size:13px}
+.checkout-set>div:nth-child(2) {min-width:0;flex:1}
+.checkout-page .checkout-review .checkout-case {width:clamp(55px,6vw,82px);flex-shrink:0}
+
+@media(max-width:760px){
+ body:has(.checkout-page) .whatsapp-support {width:34px;height:34px;right:4px;bottom:calc(10px + env(safe-area-inset-bottom))}
+ body:has(.checkout-page) .whatsapp-support svg {width:22px;height:22px}
+ main#main.checkout-page .checkout-review {padding-right:max(24px,calc(46px - 5vw))}
+}
+
+.community-track video {display:block;width:100%;height:100%;object-fit:cover}

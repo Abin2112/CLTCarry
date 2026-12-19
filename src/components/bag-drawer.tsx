@@ -1,4 +1,5 @@
 'use client';
+import {BundlePrices} from '@/components/bundle-prices';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect,type RefObject} from 'react';
@@ -42,8 +43,7 @@ export function BagDrawer({dialog}:{dialog:RefObject<HTMLDialogElement|null>}){
        <div>
         <div className="bag-row"><h3>{line.case.name}</h3>
          <button aria-label={'Remove '+line.case.name+' set'} onClick={()=>remove(line.id)}><X size={18}/></button></div>
-        <div className="bag-row">Case <span>{money(line.case.price*line.quantity)}</span></div>
-        <div className="bag-row">Perfume trio <span>{money(line.trioPrice*line.quantity)}</span></div>
+        <BundlePrices line={line}/>
         {line.perfumes.map(p=><div key={p.id} className="bag-row bag-scent"><span>{p.name}</span><span>{supplement(p.price*line.quantity)}</span></div>)}
         <div className="bag-row bag-controls">
          <div><button aria-label={'Decrease '+line.case.name+' quantity'} disabled={line.quantity<=1} onClick={()=>quantity(line.id,line.quantity-1)}><Minus size={14}/></button>
@@ -60,8 +60,8 @@ export function BagDrawer({dialog}:{dialog:RefObject<HTMLDialogElement|null>}){
    {bag&&<div className="bag-bill">
     <CouponField/>
     <div className="bag-row">Subtotal <span>{money(bag.subtotal)}</span></div>
-    <div className="bag-row">Shipping <span>{money(bag.shipping)}</span></div>
-    {coupon.active&&<div className="bag-row">Discount <span>−{money(coupon.active.discount)}</span></div>}
+    <div className="bag-row">Shipping <span>Free</span></div>
+    {coupon.active&&<div className="bag-row">{coupon.active.code} <span>−{money(coupon.active.discount)}</span></div>}
     <strong className="bag-row" aria-live="polite">Total <span>{coupon.checking?'…':money(total)}</span></strong>
     {error&&<p role="alert">{error}</p>}
     {loaded&&!coupon.checking?<Link href="/checkout" className="bag-pay" onClick={close}>Checkout <ArrowRight size={19}/></Link>

@@ -1,5 +1,5 @@
 import {eq} from 'drizzle-orm';
-import type {Quote} from './catalog';
+import {cartOffer,type Quote} from './catalog';
 import {db,mode} from './db';
 import {coupons} from './schema';
 
@@ -19,7 +19,11 @@ export function discountQuote(base:Quote,offer?:Coupon):Quote {
 
 export async function applyCoupon(base:Quote,input:string){
   const code=input.trim().toUpperCase();
+  const automatic=cartOffer(base.subtotal);
+  const best={...base,coupon:automatic,total:base.total-automatic.discount};
+  if(!code||code==='WELCOME10'||code==='CART15')return best;
   const offer=mode()==='demo' ? (code===demoCoupon.code?demoCoupon:undefined)
     : (await db().select().from(coupons).where(eq(coupons.code,code)))[0];
-  return discountQuote(base,offer);
+  const custom=discountQuote(base,offer);
+  return custom.total<best.total?custom:best;
 }

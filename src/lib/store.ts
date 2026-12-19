@@ -12,10 +12,17 @@ export async function catalogue():Promise<Catalogue>{
  if(mode()==='demo')return sampleCatalogue;
  const rows=await db().select().from(products);
  const byId=new Map(rows.map(r=>[r.id,r]));
- function product<T extends {id:string}>(base:T):T{
+ function product<T extends {id:string;price:number;price10?:number;stock:number}>(base:T):T{
   const row=byId.get(base.id);
-  if(!row)throw new Error('Catalogue setup incomplete.');
-  return {...base,price:row.data.price,sample:row.data.sample,stock:row.stock};
+  // Older rows have a single upgrade. Keep inventory, use workbook prices until admin saves both sizes.
+  if(!row){
+   if(!sampleCatalogue.perfumes.some(p=>p.id===base.id))throw new Error('Catalogue setup incomplete.');
+   return {...base,stock:mode()==='live'?0:base.stock};
+  }
+  const saved=row.data;
+  const prices=saved.price10!==undefined ? {price:saved.price,price10:saved.price10}
+    : base.price10===undefined && (saved.price!==50000 || 'bundlePricing' in saved) ? {price:saved.price} : {};
+  return {...base,...prices,sample:saved.sample,stock:row.stock};
  }
  return {cases:sampleCatalogue.cases.map(product),perfumes:sampleCatalogue.perfumes.map(product),trio:product(sampleCatalogue.trio)};
 }
@@ -35,7 +42,7 @@ export async function createOrder(items:SetItem[],customer:Customer,idempotency:
  if(m==='live'&&(ship===null||process.env.LIVE_LAUNCH_APPROVED!=='true'||cat.cases.some(p=>p.sample)||cat.perfumes.some(p=>p.sample)))throw new Error('The store is being prepared for launch. Live checkout is not available yet.');
  if(m!=='demo'&&(!process.env.RAZORPAY_KEY_ID||!process.env.RAZORPAY_KEY_SECRET||!process.env.RAZORPAY_WEBHOOK_SECRET))throw new Error('Configure Razorpay test credentials and webhook secret before checkout.');
  const base=quote(items,cat,ship);
- const q=coupon?await applyCoupon(base,coupon):base;
+ const q=await applyCoupon(base,coupon??'');
  if(expectedTotal!==undefined && expectedTotal!==q.total)throw new Error('This checkout total changed. Refresh and check your total before paying.');
  const requestHash=hash(JSON.stringify({items,customer,coupon:coupon?.trim().toUpperCase(),expectedTotal}));
  const matches=(o:Order)=>{if(o.requestHash!==requestHash||!safeEqual(o.tokenHash,hash(access)))throw new Error('This checkout attempt does not match. Start a new checkout.');return o;};
@@ -45,6 +52,12 @@ export async function createOrder(items:SetItem[],customer:Customer,idempotency:
  const order=await db().transaction(async tx=>{
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${idempotency}))`);
   const[existing]=await tx.select().from(orders).where(eq(orders.idempotency,idempotency));if(existing)return matches(existing);
+  // Create missing test inventory only when a new scent is actually ordered.
+  if(m==='test'){
+   const needed=new Map(demand(items));
+   const additions=sampleCatalogue.perfumes.filter(p=>needed.has(p.id)).map(p=>({id:p.id,kind:'perfume',data:p,stock:p.stock}));
+   if(additions.length)await tx.insert(products).values(additions).onConflictDoNothing();
+  }
   for(const[id,qty]of demand(items)){const updated=await tx.update(products).set({stock:sql`${products.stock}-${qty}`}).where(and(eq(products.id,id),sql`${products.stock} >= ${qty}`)).returning();if(!updated.length)throw new Error('A selected item just sold out. Please update your bag.');}
   const[created]=await tx.insert(orders).values(row).returning();return created;
  });
