@@ -13,8 +13,33 @@ const photos = {
   },
 } as const;
 
-// Add up to three Cloudinary paths and accessible labels per case after approval.
-export const extraFrames:Record<string,{path:string;label:string}[]>={};
+// Detail photos follow the supplied order. Listing cards retain their two previews.
+const frames = {
+  silver: {
+    5: [photos.silver[5][0],
+      'v1797794981/CLT_silver_45deg_download.png',
+      'v1797794981/CLT_silver_case_open_three_decants_no_top_notch.png',
+      photos.silver[5][1],
+      'v1797794975/WhatsApp_Image_2026-12-12_at_19.58.54.jpg'],
+    10: [...photos.silver[10], 'v1797795399/Luxury_Perfume_Case_and_Travel_Vial.png']
+  },
+  'ferrous-green': {
+    5: [photos['ferrous-green'][5][0],
+      'v1797794767/CLT_green_45deg.png',
+      'v1797794766/CLT_green_open_refined.png',
+      photos['ferrous-green'][5][1],
+      'v1797794767/CLT_green_case.png'],
+    10: [...photos['ferrous-green'][10], 'v1797795266/Emerald_Atomizer_with_Red_Reflection.png']
+  },
+  'charcoal-black': {
+    5: [photos['charcoal-black'][5][0],
+      'v1797794299/CLT_reflective_product_shot.png',
+      'v1797794300/CLT_open_case_red_studio.png',
+      photos['charcoal-black'][5][1],
+      'v1797794299/Black_Textured_Case_on_Crimson_Glow.png'],
+    10: [...photos['charcoal-black'][10], 'v1797795155/Luxury_C_lt_Atomizer_Case_on_Reflective_Red_Studio_Floor.png']
+  }
+};
 export const authenticityUrl:string='';
 export const caseStory:Record<string,string>={};
 
@@ -28,6 +53,7 @@ export const exclusiveDrop = ([10,5] as const).flatMap(volumeMl => [...colours].
   ...colour,
   id:`${colour.slug}-${volumeMl}ml`,
   volumeMl,
+  frames:frames[colour.slug][volumeMl],
   photos:photos[colour.slug][volumeMl],
   name:`${volumeMl} ml ${colour.colourName}`,
 })));

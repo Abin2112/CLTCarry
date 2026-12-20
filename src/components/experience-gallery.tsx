@@ -15,8 +15,43 @@ const cdn='https://res.cloudinary.com/tzf9epta/video/upload/';
 
 export function ExperienceGallery(){
  const track=useRef<HTMLDivElement>(null);
+ const bar=useRef<HTMLInputElement>(null);
+ const viewport=useRef<HTMLDivElement>(null);
+ const resumeAt=useRef(0);
+ const hold=()=>{resumeAt.current=performance.now()+3000};
  const [paused,setPaused]=useState(false);
  useEffect(()=>{setPaused(matchMedia('(prefers-reduced-motion: reduce)').matches)},[]);
+ useEffect(()=>{
+   const box=viewport.current!, slider=bar.current!, row=track.current!;
+   // The duplicated strip allows a seamless wrap while the scrollbar spans one cycle.
+   const span=()=>Math.min(row.firstElementChild!.getBoundingClientRect().width,box.scrollWidth-box.clientWidth);
+   function sync(){
+     const length=span();
+     if(length>0)slider.value=String(1000*Math.min(box.scrollLeft/length,1));
+   }
+   let id=0,last=0,carry=0;
+   function tick(now:number){
+     const elapsed=Math.min(50,now-last);
+     last=now;
+     if(now>resumeAt.current&&!box.matches(':hover,:active')&&!slider.matches(':active')){
+       const length=span();
+       carry+=elapsed*length/100000;
+       if(carry>=1&&length>0){
+         box.scrollLeft=(box.scrollLeft+Math.floor(carry))%length;
+         carry%=1;
+       }
+     }
+     id=requestAnimationFrame(tick);
+   }
+   const observer=new IntersectionObserver(([entry])=>{
+     cancelAnimationFrame(id);
+     if(entry.isIntersecting&&!paused)id=requestAnimationFrame(tick);
+   });
+   observer.observe(box);
+   box.addEventListener('scroll',sync);
+   sync();
+   return ()=>{observer.disconnect();cancelAnimationFrame(id);box.removeEventListener('scroll',sync)};
+ },[paused]);
  useEffect(()=>{
    const videos=track.current!.querySelectorAll('video');
    const observer=new IntersectionObserver(entries=>{
@@ -35,7 +70,7 @@ export function ExperienceGallery(){
    <button className="community-motion" onClick={()=>setPaused(!paused)} aria-pressed={paused}>
      {paused?'Play gallery':'Pause gallery'} <span aria-hidden="true">{paused?'▶':'Ⅱ'}</span>
    </button>
-   <div className={'community-window'+(paused?' is-paused':'')}>
+   <div ref={viewport} className="community-window" onWheel={hold} onTouchStart={hold} onTouchEnd={hold}>
      <div ref={track} className="community-track">
        {[false,true].map(copy=><div key={String(copy)} className="editorial-grid" aria-hidden={copy||undefined} inert={copy}>
          {clips.map((clip,i)=><div key={clip} className="editorial-tile">
@@ -45,5 +80,13 @@ export function ExperienceGallery(){
        </div>)}
      </div>
    </div>
+   <input ref={bar} className="experience-scroll" type="range" aria-label="Scroll experience videos"
+     min="0" max="1000" defaultValue="0" onPointerDown={hold} onPointerUp={hold}
+     onChange={e=>{
+       hold();
+       const box=viewport.current!,row=track.current!;
+       const length=Math.min(row.firstElementChild!.getBoundingClientRect().width,box.scrollWidth-box.clientWidth);
+       box.scrollLeft=length*e.currentTarget.valueAsNumber/1000;
+     }}/>
  </section>;
 }

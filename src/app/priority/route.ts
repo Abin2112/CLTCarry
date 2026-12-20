@@ -43,8 +43,14 @@ export function GET(){
   header img{filter:contrast(1.35)}
   form{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:min(340px,84%);text-align:center;transition:opacity .35s}
   h1{font:normal clamp(24px,3.4vh,38px) Georgia,serif;margin:0 0 14px}
-  input,button{width:100%;padding:13px;text-align:center;border:1px solid #ffe8ce99;font:16px Arial;color:inherit;background:#26040066;border-radius:2px}
-  input::placeholder{color:#f3dfd0}button{background:#fff0d9;color:#500900;margin-top:10px;cursor:pointer;font-size:13px;letter-spacing:1px}
+  .access{display:flex;align-items:center;background:#d62d25;color:white;border-radius:999px;box-shadow:0 10px 30px #ed302534;width:min(282px,100%);margin:auto}
+  .access:focus-within{outline:2px solid #fff0d9;outline-offset:4px}
+  input,button{border:0;background:transparent;color:inherit;font:600 16px Arial,sans-serif}
+  input{flex:1;min-width:0;padding:18px 0 18px 28px;outline:none;border-radius:999px 0 0 999px}
+  input::placeholder{color:white;opacity:1}
+  button{display:grid;place-items:center;cursor:pointer;width:54px;height:54px;border-radius:50%;margin-right:2px}
+  button:hover,button:focus-visible{background:#0002}
+  button:disabled{opacity:.6;cursor:wait}
   p{margin:8px 0 0;min-height:17px;font-size:13px}.opening form{opacity:0;pointer-events:none}
   @media(max-height:680px){canvas,picture{height:64%}header{width:155px;top:2%}}
   @media(orientation:portrait){canvas,picture{width:min(100%,72svh);left:50%;transform:translateX(-50%)}}
@@ -52,8 +58,8 @@ export function GET(){
   <picture><source media="(orientation: landscape)" srcset="/media/vault/DESKTOP_16x9/01_UNLOCK/frame_0001.webp"><img src="/media/vault/01_UNLOCK/frame_0001.webp" alt="Locked vault"></picture>
   <canvas hidden aria-hidden="true" style="visibility:hidden"></canvas>
   <header><img src="/brand/logo.png" alt="C*LT"></header>
-  <form><h1>Priority access</h1><input type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter your password">
-  <button>Unlock the vault</button><p role="status"></p></form></main>
+  <form><h1>Priority access</h1><div class="access"><input type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter the password" enterkeyhint="go">
+  <button type="submit" aria-label="Unlock the vault"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p role="status"></p></form></main>
   <script src="/media/vault/player.js" defer></script><script src="/priority.js" defer></script></body></html>`,
   {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex'}});
 }
