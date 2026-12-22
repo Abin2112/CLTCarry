@@ -51,7 +51,7 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
     rupees:z.number().int().positive().max(100000),
     enabled:z.boolean()
    }).strict().parse(await body(req));
-   if(code==='WELCOME10'||code==='CART15')return json({error:'That code is reserved for an automatic discount.'},409);
+   if(code==='WELCOME10'||code==='CART15')return json({error:'That code is reserved for a built-in discount.'},409);
    const values={amount:rupees*100,enabled};
    if(action==='create'){
     const created=await db().insert(coupons).values({code,...values}).onConflictDoNothing().returning();

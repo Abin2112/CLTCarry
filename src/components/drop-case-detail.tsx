@@ -16,7 +16,7 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  const {catalogue}=useStore();
  const available=catalogue.cases.some(c=>c.id===item.id&&c.stock>0);
  return <main id="main" className="drop-detail">
- <div className="breadcrumb"><Link href="/shop">Shop all</Link> / {item.name}</div>
+ <div className="breadcrumb"><Link href="/shop">Shop all</Link> / {item.displayName}</div>
  <section className="product-detail">
  <div className={'product-gallery case-slider tone-'+item.tone} role="group" aria-label={item.name+' photos'}
    onKeyDown={e=>{
@@ -39,7 +39,7 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
    <span className="frame-position" aria-live="polite">{frame+1} / {count}</span>
  </div>
  <div className="product-info"><p className="eyebrow">PREMIUM C*LT CASE</p>
- <h1>{item.name}</h1><p className="product-description">Carry three {item.volumeMl} ml perfumes in one pocket-sized case.</p>
+ <h1>{item.displayName}</h1><p className="product-description">Carry three {item.volumeMl} ml perfumes in one pocket-sized case.</p>
  <details>
    <summary>About this case <Plus size={18} aria-hidden="true"/></summary>
    <p>The {item.colourName.toLowerCase()} case holds {item.volumeMl * 3} ml in total. Choose three different scents and switch between them throughout the day.</p>

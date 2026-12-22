@@ -6,5 +6,5 @@
 4. Complete — eight videos added to The C*lt Experience gallery.
 5. Product descriptions, C*lt artwork and product videos.
 6. Authenticity check URL.
-7. Perfume images. Both size price lists are now taken from the v3 workbook.
+7. All 29 folder names and images added. Review prices in admin, including temporary Chanel prices, and confirm the Dior Hypnotic Poison photo.
 8. Confirm Daily, Date, Summer, Winter and Special occasions assignments for all 29 scents.

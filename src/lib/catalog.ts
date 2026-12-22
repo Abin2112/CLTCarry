@@ -21,9 +21,8 @@ export function forCase(catalogue:Catalogue,caseId:string){
 }
 
 export function cartOffer(subtotal:number){
-  // The first tier and the default checkout offer both give 10%. They never stack.
-  const percent=subtotal>399900?15:10;
-  return {code:percent===15?'CART15':'WELCOME10',discount:Math.round(subtotal*percent/100)};
+  if(subtotal<=399900)return undefined;
+  return {code:'CART15',discount:Math.round(subtotal*15/100)};
 }
 
 export function quote(items:SetItem[],catalogue:Catalogue,shipping:number) {

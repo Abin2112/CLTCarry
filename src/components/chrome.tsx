@@ -5,30 +5,13 @@ import {BagDrawer} from './bag-drawer';
 import {useState,useEffect,useRef} from 'react';
 import {ArrowUpRight,ShoppingBag,Menu,X,ArrowRight} from 'lucide-react';
 import {useStore} from './store-provider';
-export function Header(){const drawer=useRef<HTMLDialogElement>(null);const{items,error}=useStore();const path=usePathname();const[open,setOpen]=useState(false);const[overLight,setOverLight]=useState(false);
- useEffect(()=>{
-   const header=document.querySelector('header.header');
-   const update=()=>{
-     const bottom=header?.getBoundingClientRect().bottom ?? 0;
-     const gallery=path==='/' ? document.querySelector('.community')?.getBoundingClientRect() : null;
-     const footer=document.querySelector('.footer-top')?.getBoundingClientRect();
-     setOverLight(Boolean((gallery && gallery.top<bottom && gallery.bottom>0) ||
-       (footer && footer.top-65<bottom && footer.bottom>0)));
-   };
-   update();
-   window.addEventListener('scroll',update,{passive:true});
-   window.addEventListener('resize',update);
-   return ()=>{
-     window.removeEventListener('scroll',update);
-     window.removeEventListener('resize',update);
-   };
- },[path]);
+export function Header(){const drawer=useRef<HTMLDialogElement>(null);const{items,error}=useStore();const path=usePathname();const[open,setOpen]=useState(false);
  useEffect(()=>setOpen(false),[path]);return <>
  <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}><defs><filter id="clt-logo-alpha" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.953 0 0 0 0 0.933 0 0 0 0 0.89 0.5 0.5 0.5 0 -0.25"/></filter></defs></svg>
  {/* Announcement ticker paused for now.
  <div className="announcement">3 Plans. 3 Perfumes. 1 case. <span>Carry c*lt</span></div>
  */}
- <header className={'header'+(path==='/'?' home-header':'')+(overLight||open?' over-light':'')}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="170" height="37"/></Link><Link href="/cart" aria-haspopup="dialog" onClick={e=>{
+ <header className={'header'+(path==='/'?' home-header':'')+(open?' over-light':'')}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="170" height="37"/></Link><Link href="/cart" aria-haspopup="dialog" onClick={e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!drawer.current?.showModal)return;
  e.preventDefault();setOpen(false);drawer.current.showModal();
 }} className="bag-link"  aria-label={`Bag, ${items.reduce((n,i)=>n+i.quantity,0)} sets`}><span>Bag</span><ShoppingBag size={19} strokeWidth={1.3}/><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></header>

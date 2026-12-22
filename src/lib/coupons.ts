@@ -20,8 +20,13 @@ export function discountQuote(base:Quote,offer?:Coupon):Quote {
 export async function applyCoupon(base:Quote,input:string){
   const code=input.trim().toUpperCase();
   const automatic=cartOffer(base.subtotal);
-  const best={...base,coupon:automatic,total:base.total-automatic.discount};
-  if(!code||code==='WELCOME10'||code==='CART15')return best;
+  const best:Quote=automatic?{...base,coupon:automatic,total:base.total-automatic.discount}:base;
+  if(!code)return best;
+  if(code==='WELCOME10')return automatic?best:discountQuote(base,{code,enabled:true,amount:Math.round(base.subtotal/10)});
+  if(code==='CART15'){
+    if(!automatic)throw new Error('This offer requires a subtotal above ₹3,999.');
+    return best;
+  }
   const offer=mode()==='demo' ? (code===demoCoupon.code?demoCoupon:undefined)
     : (await db().select().from(coupons).where(eq(coupons.code,code)))[0];
   const custom=discountQuote(base,offer);

@@ -6,6 +6,16 @@ const canvas=document.querySelector('canvas');
 const base='/media/vault/';
 const manifest=fetch(base+'manifest.json').then(r=>r.json()).catch(()=>null);
 
+button.addEventListener('click',event=>{
+  event.preventDefault();
+  field.hidden=false;
+  field.disabled=false;
+  button.querySelector('span').hidden=true;
+  button.type='submit';
+  button.setAttribute('aria-label','Unlock the vault');
+  field.focus();
+},{once:true});
+
 function enter(){
   const next=new URLSearchParams(location.search).get('next') || '/';
   const target=new URL(next,location.origin);
@@ -47,7 +57,7 @@ async function reveal(){
 
 form.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(button.disabled)return;
+  if(field.disabled||button.disabled)return;
   button.disabled=true;
   statusLine.textContent='Checking access…';
   try{

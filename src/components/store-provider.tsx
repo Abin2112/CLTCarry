@@ -6,10 +6,10 @@ function useBagCoupon(items:SetItem[],catalogue:Catalogue,shipping:number|null,l
  const [code,setCode]=useState('');
  const [revision,retry]=useState(0);
  const [result,setResult]=useState<{key:string;applied?:string;discount?:number;error?:string}>();
- useEffect(()=>{try{const saved=sessionStorage.getItem('clt-coupon');if(saved&&saved!=='WELCOME10'&&saved!=='CART15')setCode(saved)}catch{}},[]);
- let automatic;
- try{if(items.length)automatic=cartOffer(quote(items,catalogue,shipping??shippingPaise).subtotal)}catch{/* Stale selections are handled by the bag. */}
- const key=JSON.stringify([code,items,revision,automatic?.discount]);
+ useEffect(()=>{try{const saved=sessionStorage.getItem('clt-coupon');if(saved&&saved!=='CART15')setCode(saved)}catch{}},[]);
+ let automatic,subtotal;
+ try{if(items.length){subtotal=quote(items,catalogue,shipping??shippingPaise).subtotal;automatic=cartOffer(subtotal)}}catch{/* Stale selections are handled by the bag. */}
+ const key=JSON.stringify([code,items,revision,subtotal]);
  useEffect(()=>{
    if(!loaded)return;
    if(!items.length){setCode('');try{sessionStorage.removeItem('clt-coupon')}catch{}return;}

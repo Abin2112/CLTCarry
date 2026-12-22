@@ -58,6 +58,9 @@ test('welcome discount covers the complete mandatory bundle including upgrades',
  const base=quote([basic],sampleCatalogue,0);
  assert.equal(base.lines[0].case.price,49900);
  assert.equal(base.lines[0].trioPrice,100000);
+ assert.equal((await applyCoupon(base,'')).total,149900);
+ assert.equal((await applyCoupon(base,' ')).coupon,undefined);
+ await assert.rejects(applyCoupon(base,'CART15'));
  assert.equal((await applyCoupon(base,' Welcome10 ')).total,134910);
  const upgraded=quote([{...basic,quantity:2,perfumeIds:['hawas','lion','eros']}],sampleCatalogue,0);
  assert.equal((await applyCoupon(upgraded,'WELCOME10')).total,305640);
@@ -69,7 +72,7 @@ test('workbook cart example and strict, non-stacking discount threshold',async()
  assert.equal(cart.subtotal,529600);
  assert.equal((await applyCoupon(cart,'WELCOME10')).total,450160);
  assert.equal((await applyCoupon(cart,'CLT200')).total,450160);
- for(const [subtotal,discount] of [[299900,29990],[399900,39990],[400000,60000]]){
+ for(const [subtotal,discount] of [[299900,undefined],[399900,undefined],[400000,60000]] as const){
   const priced=await applyCoupon({...cart,subtotal,total:subtotal},'');
   assert.equal(priced.coupon?.discount,discount);
  }

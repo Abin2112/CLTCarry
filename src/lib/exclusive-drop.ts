@@ -55,6 +55,7 @@ export const exclusiveDrop = ([10,5] as const).flatMap(volumeMl => [...colours].
   volumeMl,
   frames:frames[colour.slug][volumeMl],
   photos:photos[colour.slug][volumeMl],
+  displayName:`${colour.colourName} (3x ${volumeMl}ml) Decants`,
   name:`${volumeMl} ml ${colour.colourName}`,
 })));
 export type DropCase = typeof exclusiveDrop[number];
