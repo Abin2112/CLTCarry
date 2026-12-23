@@ -3,13 +3,13 @@ import { and, eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { db, mode } from './db';
 import { products, orders, events, notifications, type Customer } from './schema';
-import { shippingPaise, sampleCatalogue, quote, type Catalogue, type SetItem } from './catalog';
+import { storefront, shippingPaise, sampleCatalogue, quote, type Catalogue, type SetItem } from './catalog';
 import { hash, safeEqual, token } from './security';
 export type Order=typeof orders.$inferSelect;
 const memory=globalThis as unknown as { cltDemo?:Map<string,Order> };
 const demo=()=>memory.cltDemo??=new Map();
-export async function catalogue():Promise<Catalogue>{
- if(mode()==='demo')return sampleCatalogue;
+export async function catalogue(admin=false):Promise<Catalogue>{
+ if(mode()==='demo')return admin?sampleCatalogue:storefront(sampleCatalogue);
  const rows=await db().select().from(products);
  const byId=new Map(rows.map(r=>[r.id,r]));
  function product<T extends {id:string;price:number;price10?:number;stock:number}>(base:T):T{
@@ -22,9 +22,10 @@ export async function catalogue():Promise<Catalogue>{
   const saved=row.data;
   const prices=saved.price10!==undefined ? {price:saved.price,price10:saved.price10}
     : base.price10===undefined && (saved.price!==50000 || 'bundlePricing' in saved) ? {price:saved.price} : {};
-  return {...base,...prices,sample:saved.sample,stock:row.stock};
+  return {...base,...prices,...(base.id.endsWith('-10ml')?{published:'published' in saved&&saved.published===true}:{}),sample:saved.sample,stock:row.stock};
  }
- return {cases:sampleCatalogue.cases.map(product),perfumes:sampleCatalogue.perfumes.map(product),trio:product(sampleCatalogue.trio)};
+ const cat={cases:sampleCatalogue.cases.map(product),perfumes:sampleCatalogue.perfumes.map(product),trio:product(sampleCatalogue.trio)};
+ return admin?cat:storefront(cat);
 }
 export function shipping(){return shippingPaise;}
 export async function publicCatalogue(){return {...await catalogue(),mode:mode(),shipping:shipping(),sample:mode()!=='live'};}

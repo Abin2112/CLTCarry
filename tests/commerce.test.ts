@@ -89,3 +89,16 @@ test('size-specific edits apply independently to mixed bags',()=>{
  assert.equal(sampleCatalogue.perfumes.length,29);
  assert.equal(sampleCatalogue.perfumes.filter(p=>!p.price&&!p.price10).length,8);
 });
+
+test('archived 10 ml cases cannot be ordered until published',async()=>{
+ const {storefront}=await import('../src/lib/catalog');
+ const hidden=storefront(sampleCatalogue);
+ assert.equal(hidden.cases.length,3);
+ assert.ok(hidden.cases.every(c=>c.id.endsWith('-5ml')));
+ for(const c of sampleCatalogue.cases.filter(c=>c.id.endsWith('-10ml'))){
+  const items=[{...set,caseId:c.id}];
+  assert.throws(()=>quote(items,hidden,0),/no longer available/);
+  const live=storefront({...sampleCatalogue,cases:sampleCatalogue.cases.map(c=>({...c,published:true}))});
+  assert.equal(quote(items,live,0).total,quote(items,sampleCatalogue,0).total);
+ }
+});

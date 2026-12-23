@@ -12,6 +12,15 @@ const clips = [
   'v1797623557/AQMxziiphsfcuoib2nlJOakfcYw_LV10QZtnbqZR-UuhyvKINjOMsLORNM7Z6idvpiI-JVZTvabXLpoOV6zyp5uHvYrJw7GK6t8pOBA',
 ];
 const cdn='https://res.cloudinary.com/tzf9epta/video/upload/';
+// Inner story bounds [left, top, width, height] measured on 180 × 320 previews.
+// The uploaded videos include a separate outer social sharing frame.
+const stories=[
+  [14.5,23,154,274], [16.5,25,147,262], [16.5,25,147,262], [16,29,148,263],
+  [15.5,27.5,149,265], [16,28,148,263], [16,30,147.5,262], [18,32,144,256],
+].map(([x,y,w,h])=>({
+  aspectRatio:w/h,
+  video:{width:18000/w+'%',height:32000/h+'%',left:-100*x/w+'%',top:-100*y/h+'%'},
+}));
 
 export function ExperienceGallery(){
  const track=useRef<HTMLDivElement>(null);
@@ -73,8 +82,8 @@ export function ExperienceGallery(){
    <div ref={viewport} className="community-window" onWheel={hold} onTouchStart={hold} onTouchEnd={hold}>
      <div ref={track} className="community-track">
        {[false,true].map(copy=><div key={String(copy)} className="editorial-grid" aria-hidden={copy||undefined} inert={copy}>
-         {clips.map((clip,i)=><div key={clip} className="editorial-tile">
-           <video muted playsInline loop preload="none" aria-label={'C*lt Experience '+(i+1)}
+         {clips.map((clip,i)=><div key={clip} className="editorial-tile" style={{aspectRatio:stories[i].aspectRatio}}>
+           <video style={stories[i].video} muted playsInline loop preload="none" aria-label={'C*lt Experience '+(i+1)}
              poster={cdn+'so_0,w_560,q_auto/'+clip+'.jpg'} src={cdn+clip+'.mp4'}/>
          </div>)}
        </div>)}

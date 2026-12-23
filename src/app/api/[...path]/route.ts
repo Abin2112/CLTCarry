@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, inArray, sql } from 'drizzle-orm';
 import {applyCoupon,listCoupons} from '@/lib/coupons';
 import {quote,shippingPaise,sampleCatalogue} from '@/lib/catalog';
 import { catalogue, publicCatalogue, createOrder, getOrder, publicOrder, simulate, confirmPayment, reconcileOrders } from '@/lib/store';
@@ -18,7 +18,7 @@ type Context={params:Promise<{path:string[]}>};
 export async function GET(req:Request,ctx:Context){try{const p=(await ctx.params).path;
  if(p[0]==='catalog')return json(await publicCatalogue());
  if(p[0]==='orders'&&p[1])return json(publicOrder(await getOrder(p[1],req.headers.get('x-order-token')||'')));
- if(p[0]==='admin'){requireAdmin(req);if(mode()==='demo')return json({catalogue:await catalogue(),coupons:await listCoupons(),orders:[],notifications:[],demo:true});return json({catalogue:await catalogue(),coupons:await listCoupons(),orders:await db().select({id:orders.id,status:orders.status,lastPaymentFailure:orders.lastPaymentFailure,customer:orders.customer,quote:orders.quote,createdAt:orders.createdAt,tracking:orders.tracking,fulfilment:orders.fulfilment,mode:orders.mode}).from(orders).orderBy(desc(orders.createdAt)).limit(100),notifications:await db().select().from(notifications).limit(100),demo:false});}
+ if(p[0]==='admin'){requireAdmin(req);if(mode()==='demo')return json({catalogue:await catalogue(true),coupons:await listCoupons(),orders:[],notifications:[],demo:true});return json({catalogue:await catalogue(true),coupons:await listCoupons(),orders:await db().select({id:orders.id,status:orders.status,lastPaymentFailure:orders.lastPaymentFailure,customer:orders.customer,quote:orders.quote,createdAt:orders.createdAt,tracking:orders.tracking,fulfilment:orders.fulfilment,mode:orders.mode}).from(orders).orderBy(desc(orders.createdAt)).limit(100),notifications:await db().select().from(notifications).limit(100),demo:false});}
  return json({error:'Not found.'},404);
 }catch(e){return failure(e);}}
 export async function POST(req:Request,ctx:Context){const p=(await ctx.params).path;try{
@@ -62,6 +62,17 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
    }
    return json({ok:true});
   }
+  if(p[1]==='ten-ml'){
+   const {published}=z.object({published:z.boolean()}).strict().parse(await body(req));
+   const ids=sampleCatalogue.cases.filter(c=>c.id.endsWith('-10ml')).map(c=>c.id);
+   await db().transaction(async tx=>{
+    const saved=await tx.update(products).set({
+     data:sql`jsonb_set(${products.data}, '{published}', to_jsonb(${published}::boolean))`
+    }).where(inArray(products.id,ids)).returning({id:products.id});
+    if(saved.length!==ids.length)throw new Error('Missing 10 ml case inventory.');
+   });
+   return json({ok:true});
+  }
   if(p[1]==='product'){
    const price=z.number().int().min(0).max(10000000);
    const d=z.object({id:z.string(),price,price10:price.optional(),previousStock:z.number().int().nonnegative(),stock:z.number().int().min(0).max(100000),sample:z.boolean()}).parse(await body(req));
@@ -73,7 +84,7 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
    const {previousStock,...values}=d;
    const data={...base,...values,bundlePricing:true};
    const saved=await db().insert(products).values({id:d.id,kind,data,stock:d.stock})
-    .onConflictDoUpdate({target:products.id,set:{data,stock:d.stock},setWhere:eq(products.stock,previousStock)})
+    .onConflictDoUpdate({target:products.id,set:{data:d.id.endsWith('-10ml')?sql`jsonb_set(${JSON.stringify(data)}::jsonb, '{published}', coalesce(${products.data}->'published','false'::jsonb))`:data,stock:d.stock},setWhere:eq(products.stock,previousStock)})
     .returning({id:products.id});
    if(!saved.length)return json({error:'Inventory changed. Refresh the catalogue before saving.'},409);
    return json({ok:true});

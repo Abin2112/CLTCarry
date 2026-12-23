@@ -1,4 +1,4 @@
-export type CaseItem = { id: string; name: string; color: string; accent: string; price: number; price10?: number; stock: number; description: string; sample: boolean };
+export type CaseItem = { published?:boolean; id: string; name: string; color: string; accent: string; price: number; price10?: number; stock: number; description: string; sample: boolean };
 export type Perfume = { image:string; id: string; brand: string; name: string; family: string[]; notes: string; price: number; price10?: number; stock: number; color: string; volumeMl: number | null; sample: boolean };
 export type Catalogue = { trio:CaseItem; cases: CaseItem[]; perfumes: Perfume[] };
 export type SetItem = { id: string; caseId: string; perfumeIds: string[]; quantity: number };
@@ -10,6 +10,9 @@ export const sampleCatalogue:Catalogue={
  perfumes:fragrances.map(({upgrade,upgrade10,...p})=>({...p,price:upgrade*100,price10:upgrade10*100,notes:p.family.join(' · '),color:'#b99768',sample:true,stock:30,volumeMl:null})),
  trio:{id:'trio-base',name:'Perfume trio',price:100000,price10:150000,stock:0,sample:false,color:'',accent:'',description:''}
 };
+export function storefront(cat:Catalogue):Catalogue {
+ return {...cat,cases:cat.cases.filter(c=>!c.id.endsWith('-10ml')||c.published===true)};
+}
 export const supplement=(price:number)=>price?'+'+money(price):'Included';
 export const money = (paise:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:paise%100?2:0}).format(paise / 100);
 // Both builder and order validation derive the volume from the case ID.

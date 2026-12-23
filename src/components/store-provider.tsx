@@ -1,6 +1,6 @@
 'use client';
 import {createContext,useContext,useEffect,useState, type ReactNode} from 'react';
-import {cartOffer,quote,shippingPaise,saveSet,sampleCatalogue,type Catalogue,type SetItem} from '@/lib/catalog';
+import {storefront,cartOffer,quote,shippingPaise,saveSet,sampleCatalogue,type Catalogue,type SetItem} from '@/lib/catalog';
 type Store={coupon:ReturnType<typeof useBagCoupon>;catalogue:Catalogue;items:SetItem[];loaded:boolean;error:string;mode:string;shipping:number|null;add:(item:SetItem)=>void;remove:(id:string)=>void;quantity:(id:string,n:number)=>void;clear:()=>void};
 function useBagCoupon(items:SetItem[],catalogue:Catalogue,shipping:number|null,loaded:boolean){
  const [code,setCode]=useState('');
@@ -42,7 +42,7 @@ function useBagCoupon(items:SetItem[],catalogue:Catalogue,shipping:number|null,l
 }
 const Context=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:ReactNode}){
- const[catalogue,setCatalogue]=useState<Catalogue>(sampleCatalogue);const[items,setItems]=useState<SetItem[]>([]);const[loaded,setLoaded]=useState(false);const[hydrated,setHydrated]=useState(false);const[error,setError]=useState('');const[mode,setMode]=useState('demo');const[shipping,setShipping]=useState<number|null>(null);
+ const[catalogue,setCatalogue]=useState<Catalogue>(()=>storefront(sampleCatalogue));const[items,setItems]=useState<SetItem[]>([]);const[loaded,setLoaded]=useState(false);const[hydrated,setHydrated]=useState(false);const[error,setError]=useState('');const[mode,setMode]=useState('demo');const[shipping,setShipping]=useState<number|null>(null);
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem('clt-bag-v1')||'[]');if(Array.isArray(saved))setItems(saved.filter(i=>typeof i.id==='string'&&typeof i.caseId==='string'&&Array.isArray(i.perfumeIds)&&i.perfumeIds.length===3&&new Set(i.perfumeIds).size===3&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=5).slice(0,10));}catch{}setHydrated(true);
   let current:AbortController|undefined;
   async function refresh(){
@@ -54,6 +54,8 @@ export function StoreProvider({children}:{children:ReactNode}){
       if(!r.ok)throw new Error(d.error);
       if(request.signal.aborted)return;
       const next={trio:d.trio,cases:d.cases,perfumes:d.perfumes};
+      setItems(old=>old.every(i=>next.cases.some((c:Catalogue['cases'][number])=>c.id===i.caseId))
+        ?old:old.filter(i=>next.cases.some((c:Catalogue['cases'][number])=>c.id===i.caseId)));
       setCatalogue(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);
       setMode(d.mode);setShipping(d.shipping);setError('');setLoaded(true);
     }catch{
