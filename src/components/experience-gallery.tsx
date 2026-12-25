@@ -3,10 +3,11 @@ import {useEffect,useRef,useState} from 'react';
 
 const clips = [
   'v1797623560/AQPTMy2iU59vJeSt1JnKWkUlbMGBHrcMWENvG5AOGLDMBQzzvOqZfD6QP7PZ5owfA90v06twq_uPeCkeMZOA_p_FxmC3Q47DfbwEHNo',
-  'v1797623559/AQPWue3mPix0mXS4bXiMDC5pn4NZXmZ67mw4dqvgZ0apXJMb-qWnzwaEbQCw3IVVzHx2iD9QgKUGzybJ4VEKVrbRsbmWBWyumRNHcdU',
+  'v1798196255/AQO39Kda3jHjh1A4HHgQJvwYezVxZqo7SOfm7y0JB0QjbWpRfqxV0us8AsnoWJwIgT-OkDVh7qaAitjqN8EReb9nLax7P5yBMZaYWPU',
   'v1797623558/AQNKjjqUXv5hE0EeQQMjKxDTrvkrAKk3ZbpyytyMwrSklEM2DYaNpZ1AQsoaQSXlkUL1xD6CcWByx65T70yQmdWBGI2rl-1YYSP7TLY',
   'v1797623558/AQNBVPHR0Rr7z92sefrUYEzRPeFqoElmnSqAzlbUcjZOZZ_tuyrG3j0MfXe7gm2T7eELfkYN5z35hFOGLgnbAWBzpMB66Y-6LIlb_js',
   'v1797623558/AQNduYgyUX9AWRs0i_a4ZT_K1Q2Y5DRN3qASBhqm8DSlsVyhD_RYHyMAnhqk09qdd8LoRuV4vVlRNKXpCAxKxazHSd5CDFcRf71NV5I',
+  'v1797623559/AQPWue3mPix0mXS4bXiMDC5pn4NZXmZ67mw4dqvgZ0apXJMb-qWnzwaEbQCw3IVVzHx2iD9QgKUGzybJ4VEKVrbRsbmWBWyumRNHcdU',
   'v1797623558/AQNTdNttPTWNWVroU-dEbxStL0Zx5N_txAdiv64wV79TfWwnC638sanCAsF-wHIxTzXWg3usYZRtmOb3YonZ8Xj2ckvRaYPghxfT-DI',
   'v1797623557/AQMXA2YvWACssKloatbKcfQoFrmBPCIYj9BKWN2_Fl4lJ50tH-s_9lLVpT7czExFpJKkM26PjUD53ELHR-gpqDGPM3peRWKZL2byEhw',
   'v1797623557/AQMxziiphsfcuoib2nlJOakfcYw_LV10QZtnbqZR-UuhyvKINjOMsLORNM7Z6idvpiI-JVZTvabXLpoOV6zyp5uHvYrJw7GK6t8pOBA',
@@ -15,8 +16,15 @@ const cdn='https://res.cloudinary.com/tzf9epta/video/upload/';
 // Inner story bounds [left, top, width, height] measured on 180 × 320 previews.
 // The uploaded videos include a separate outer social sharing frame.
 const stories=[
-  [14.5,23,154,274], [16.5,25,147,262], [16.5,25,147,262], [16,29,148,263],
-  [15.5,27.5,149,265], [16,28,148,263], [16,30,147.5,262], [18,32,144,256],
+  [14.5,23,154,274],
+  [14,29.5,151.5,269],
+  [16.5,25,147,262],
+  [16,29,148,263],
+  [15.5,27.5,149,265],
+  [16.5,25,147,262],
+  [16,28,148,263],
+  [16,30,147.5,262],
+  [18,32,144,256],
 ].map(([x,y,w,h])=>({
   aspectRatio:w/h,
   video:{width:18000/w+'%',height:32000/h+'%',left:-100*x/w+'%',top:-100*y/h+'%'},

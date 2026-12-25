@@ -44,7 +44,6 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  <details>
    <summary>About the case <Plus size={18} aria-hidden="true"/></summary>
    <p>A little case with room for more possibilities. Carry three of your favourite fragrances in one pocket-sized design, with {item.volumeMl * 3}ml of fragrance in total.</p>
-   {authenticityUrl&&<a className="text-link" href={authenticityUrl} target="_blank" rel="noopener noreferrer">Check authenticity ↗</a>}
  </details>
  <details>
    <summary>Why you’ll love it <Plus size={18} aria-hidden="true"/></summary>
@@ -57,5 +56,6 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  </details>
  <p className="case-choice">Your case. Your fragrance combination. Your choice.</p>
  {available?<Link className="button dark wide" href={'/build?case='+item.id}>Select your three fragrances →</Link>:<button disabled className="button dark wide">Sold out</button>}
+ <a className="case-authenticity" href={authenticityUrl} target="_blank" rel="noopener noreferrer">Do it yourself<span aria-hidden="true"> ↗</span></a>
  </div></section></main>;
 }

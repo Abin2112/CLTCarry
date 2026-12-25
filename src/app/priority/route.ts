@@ -41,8 +41,12 @@ export function GET(){
   }
   header{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:min(230px,54vw);mix-blend-mode:screen}
   header img{filter:contrast(1.35)}
-  form{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:min(340px,84%);text-align:center;transition:opacity .35s}
-  h1{font:normal clamp(24px,3.4vh,38px) Georgia,serif;margin:0 0 14px}
+  form{position:absolute;top:min(62%,calc(100% - 258px));left:50%;transform:translateX(-50%);width:min(340px,84%);text-align:center;transition:opacity .35s}
+  .progress{font:600 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.16em}
+  .progress::after{content:"";display:block;width:112px;height:2px;background:#ffe4b8;margin:10px auto 19px}
+  .scent{font:400 clamp(15px,2.1svh,20px)/1.3 Arial,sans-serif}
+  h1{font:normal clamp(30px,4.6svh,46px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:18px 0 22px}
+  h1 em{font-size:1.13em;letter-spacing:-.03em}
   .access{display:flex;align-items:center;background:#d62d25;color:white;border-radius:999px;box-shadow:0 10px 30px #ed302534;width:min(282px,100%);margin:auto}
   .access:focus-within{outline:2px solid #fff0d9;outline-offset:4px}
   input,button{border:0;background:transparent;color:inherit;font:600 16px Arial,sans-serif}
@@ -50,17 +54,27 @@ export function GET(){
   input::placeholder{color:white;opacity:1}
   button{display:grid;place-items:center;cursor:pointer;width:54px;height:54px;border-radius:50%;margin-right:2px}
   .access [hidden]{display:none}
-  .access button[type="button"]{width:100%;display:flex;justify-content:space-between;padding:0 16px 0 28px;border-radius:999px}
+  .access button[type="button"]{position:relative;width:100%;margin:0;padding:0 44px;border-radius:999px}
+  .access button[type="button"] svg{position:absolute;right:16px}
   button:hover,button:focus-visible{background:#0002}
   button:disabled{opacity:.6;cursor:wait}
   p{margin:8px 0 0;min-height:17px;font-size:13px}.opening form{opacity:0;pointer-events:none}
-  @media(max-height:680px){canvas,picture{height:64%;top:7%}form{bottom:3%}header{width:155px;top:2%}}
-  @media(orientation:portrait){canvas,picture{top:8%;width:min(100%,72svh);left:50%;transform:translateX(-50%)}}
+  canvas,picture{height:70%;top:5%}
+  @media(orientation:portrait){canvas,picture{width:min(100%,72svh);left:50%;transform:translateX(-50%)}}
+  @media(max-height:740px){
+    canvas,picture{height:60%;top:6%}
+    form{top:56%}header{width:155px;top:2%}
+    h1{margin:13px 0 16px}.progress::after{margin:8px auto 14px}
+  }
   </style></head><body><main>
   <picture><source media="(orientation: landscape)" srcset="/media/vault/DESKTOP_16x9/01_UNLOCK/frame_0001.webp"><img src="/media/vault/01_UNLOCK/frame_0001.webp" alt="Locked vault"></picture>
   <canvas hidden aria-hidden="true" style="visibility:hidden"></canvas>
   <header><img src="/brand/logo.png" alt="C*LT"></header>
-  <form><h1>Access now</h1><div class="access"><input hidden disabled type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter the password" enterkeyhint="go">
+  <form>
+  <div class="progress">Vault progress at 100%</div>
+  <div class="scent">Your next scent is in the vault</div>
+  <h1>Access <em>now:</em></h1>
+  <div class="access"><input hidden disabled type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter the password" enterkeyhint="go">
   <button type="button"><span>Open the vault</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p role="status"></p></form></main>
   <script src="/media/vault/player.js" defer></script><script src="/priority.js" defer></script></body></html>`,
   {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex'}});

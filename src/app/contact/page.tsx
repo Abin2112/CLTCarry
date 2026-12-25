@@ -1,2 +1,11 @@
 import Link from 'next/link';
-export default function Contact(){return <main id="main" className="information-page"><p className="eyebrow">A CONVERSATION STARTS HERE</p><h1>Let’s <em>talk.</em></h1><p>Customer support details will be published here before the store opens. During this private preview, please contact your C*LT representative through your existing conversation.</p><div className="policy-note">Support email, business address and service hours are awaiting client confirmation.</div><Link href="/faq" className="text-link">Explore frequently asked questions →</Link></main>;}
+
+export default function Contact() {
+  return <main id="main" className="information-page carry-help">
+    <p className="eyebrow">Contact</p>
+    <h1>Let’s <em>talk.</em></h1>
+    <p>Questions about your case, fragrances or delivery? Email us at <a href="mailto:support@cltcarry.com">support@cltcarry.com</a>.</p>
+    <p>If you’re asking about an order, please include your order number.</p>
+    <Link href="/faq" className="text-link">Explore frequently asked questions →</Link>
+  </main>;
+}

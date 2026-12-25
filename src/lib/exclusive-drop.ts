@@ -40,7 +40,7 @@ const frames = {
     10: [...photos['charcoal-black'][10], 'v1797795155/Luxury_C_lt_Atomizer_Case_on_Reflective_Red_Studio_Floor.png']
   }
 };
-export const authenticityUrl:string='';
+export const authenticityUrl='https://drive.google.com/drive/folders/1z1znO5OWrOVB1F0pTLLImI3gOWfpfkRt';
 export const caseStory:Record<string,string>={};
 
 // Shared storefront variants.
