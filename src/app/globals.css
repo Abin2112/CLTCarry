@@ -686,6 +686,11 @@ main#main.carry-help .button:hover {background:#a3170d}
   .home-page .case-scroll::-moz-range-thumb {width:26%;height:7px;background:#ef3728;border:0;border-radius:8px}
 }
 .drop-detail .case-authenticity {
-  display:block;width:fit-content;text-align:left;padding:14px 0;color:inherit;
-  font-size:15px;text-decoration:underline;text-underline-offset:4px;
+  display:flex;gap:12px;margin-top:16px;padding:clamp(16px,2vw,24px);
+  background:transparent;border:1px solid #fff3dc80;border-radius:32px;
+  color:inherit;text-align:left;font:14px/1.55 Arial,sans-serif;
 }
+.case-authenticity svg {flex:none}
+.case-authenticity strong {font-size:16px}
+.drop-detail .case-authenticity p {margin:7px 0 0;color:inherit}
+.case-authenticity a {display:inline-block;padding-top:4px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}

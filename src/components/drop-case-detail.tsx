@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {Plus,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Plus,ChevronLeft,ChevronRight,ShieldCheck} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {casePhotoUrl} from './case-photos';
 import {type DropCase,authenticityUrl} from '@/lib/exclusive-drop';
@@ -56,6 +56,14 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  </details>
  <p className="case-choice">Your case. Your fragrance combination. Your choice.</p>
  {available?<Link className="button dark wide" href={'/build?case='+item.id}>Select your three fragrances →</Link>:<button disabled className="button dark wide">Sold out</button>}
- <a className="case-authenticity" href={authenticityUrl} target="_blank" rel="noopener noreferrer">Do it yourself<span aria-hidden="true"> ↗</span></a>
+ <aside className="case-authenticity">
+   <ShieldCheck size={30} strokeWidth={1.5} aria-hidden="true"/>
+   <div>
+     <strong>100% Authentic – Guaranteed</strong>
+     <p>C*LT independently decants each fragrance from its original bottle. We’re not affiliated with the perfume brands.</p>
+     <p>Want to check your perfume’s bottle, batch code and decanting video?</p>
+     <a href={authenticityUrl} target="_blank" rel="noopener noreferrer">Do it yourself<span aria-hidden="true"> ↗</span></a>
+   </div>
+ </aside>
  </div></section></main>;
 }
