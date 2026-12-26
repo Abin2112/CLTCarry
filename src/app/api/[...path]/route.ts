@@ -1,3 +1,10 @@
+import {after} from 'next/server';
+function queueReceiptDelivery(paymentId:string){
+ if(process.env.NOTIFICATIONS_ENABLED==='true') after(async()=>{
+   try{await deliverNotifications(paymentId)}
+   catch{console.error('Payment notification worker unavailable. Pending jobs will retry.')}
+ });
+}
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq, desc, inArray, sql } from 'drizzle-orm';
@@ -28,7 +35,9 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
   const secret=process.env.RAZORPAY_WEBHOOK_SECRET;const signature=req.headers.get('x-razorpay-signature')||'';
   if(!secret||!validSignature(raw,signature,secret))return json({error:'Invalid signature.'},401);
   const payload=JSON.parse(raw);const payment=payload.payload?.payment?.entity;
-  if(['payment.captured','order.paid','payment.failed'].includes(payload.event)&&payment?.id)await confirmPayment(payment.id,req.headers.get('x-razorpay-event-id')||hash(raw));
+  if(['payment.captured','order.paid','payment.failed'].includes(payload.event)&&payment?.id){
+    if(await confirmPayment(payment.id,req.headers.get('x-razorpay-event-id')||hash(raw)))queueReceiptDelivery(payment.id);
+  }
   return json({received:true});
  }
  if(p[0]==='jobs'){
@@ -114,7 +123,8 @@ export async function POST(req:Request,ctx:Context){const p=(await ctx.params).p
   const d=z.object({id:z.string(),paymentId:z.string().max(100),signature:z.string().max(256)}).parse(await body(req));
   const o=await getOrder(d.id,req.headers.get('x-order-token')||'');const secret=process.env.RAZORPAY_KEY_SECRET;
   if(mode()==='demo'||!secret||!o.razorpayOrderId||!validSignature(o.razorpayOrderId+'|'+d.paymentId,d.signature,secret))return json({error:'Invalid payment signature.'},400);
-  await confirmPayment(d.paymentId);return json(publicOrder(await getOrder(d.id,req.headers.get('x-order-token')||'')));
+  if(await confirmPayment(d.paymentId))queueReceiptDelivery(d.paymentId);
+  return json(publicOrder(await getOrder(d.id,req.headers.get('x-order-token')||'')));
  }
  if(p[0]==='payments'&&p[1]==='simulate'){
   const d=z.object({id:z.string(),result:z.enum(['success','failed'])}).parse(await body(req));return json(publicOrder(await simulate(d.id,req.headers.get('x-order-token')||'',d.result)));

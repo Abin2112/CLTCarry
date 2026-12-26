@@ -1,8 +1,8 @@
 export function CarryFeatures() {
   return <section className="carry-features" aria-labelledby="carry-features-title">
     <picture>
-      <source media="(max-width: 760px)" srcSet="/media/section-three/mobile.png" width="2160" height="3840"/>
-      <img src="/media/section-three/desktop.png" width="3840" height="2160" loading="lazy" decoding="async" alt="Open and closed C*LT cases held in the hand."/>
+      <source media="(max-width: 760px)" srcSet="/media/section-three/mobile.png" width="941" height="1672"/>
+      <img src="/media/section-three/desktop.png" width="1672" height="941" loading="lazy" decoding="async" alt="Open and closed C*LT cases held in the hand."/>
     </picture>
     <div className="carry-features-text">
       <h2 id="carry-features-title">Built To Leave The House</h2>

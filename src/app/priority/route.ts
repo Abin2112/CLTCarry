@@ -28,52 +28,66 @@ export function GET(){
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Access now | C*LT</title>
   <style>
-  *{box-sizing:border-box}body{margin:0;background:#090000;color:#fff2de;font-family:Arial,sans-serif}
-  main{position:relative;min-height:max(100svh,540px);overflow:hidden;background:linear-gradient(#000 15%,#870e03)}
-  canvas,picture,img{display:block;width:100%;height:100%;object-fit:contain}
-  canvas,picture{position:absolute;inset:10% 0 auto;height:76%;mask-image:linear-gradient(transparent,black 12%,black 85%,transparent)}
-  picture{display:grid;place-items:center;container-type:size;mask-image:none}
-  picture img{width:min(100cqw,177.77778cqh);height:min(100cqh,56.25cqw)}
-  picture img,canvas{--edge:17%;mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent),linear-gradient(black 85%,transparent);mask-composite:intersect}
+  @font-face{font-family:Instrument;src:url('/media/vault/instrument-serif-latin-400-normal.woff2') format('woff2');font-display:swap}
+  @font-face{font-family:Instrument;font-style:italic;src:url('/media/vault/instrument-serif-latin-400-italic.woff2') format('woff2');font-display:swap}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0e0e0e;color:#f1e7d3;font-family:Arial,sans-serif}
+  main{min-height:100svh;display:flex;flex-direction:column;text-align:center}
+  .stage{flex:1 0 max(245px,44svh);position:relative;overflow:hidden;mask-image:linear-gradient(black 90%,transparent)}
+  picture,canvas{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scaleX(-1);width:min(118svh,120vw);aspect-ratio:16/9;height:auto;mask-image:linear-gradient(90deg,transparent,black 13% 87%,transparent)}
+  picture img{display:block;width:100%;height:auto}
+  form{width:min(650px,92%);margin:0 auto calc(18px + env(safe-area-inset-bottom,0px));transition:opacity .35s}
+  header img{display:block;width:clamp(150px,24svh,224px);margin:12px auto 0;filter:contrast(1.2);mix-blend-mode:screen}
+  .tag,.note,.progress{font-size:clamp(10px,1.45svh,14px);letter-spacing:.21em;text-transform:uppercase;color:#a29d98}
+  .tag{margin:clamp(8px,1.7svh,18px) 0}
+  h1{font:400 clamp(46px,7.6svh,74px)/1.02 Instrument,Georgia,serif;margin:0}
+  .note{line-height:1.65;letter-spacing:.12em;margin:clamp(12px,2svh,20px) auto}
+  .progress{display:flex;justify-content:space-between;align-items:center}
+  .progress strong{color:#f1e7d3}
+  .track{position:relative;height:6px;border-radius:9px;background:currentColor;margin:clamp(12px,2svh,20px) 0 clamp(24px,3.8svh,38px)}
+  .track:after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:28px;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,59% 30%,85% 15%,70% 41%,100% 50%,70% 59%,85% 85%,59% 70%,50% 100%,41% 70%,15% 85%,30% 59%,0 50%,30% 41%,15% 15%,41% 30%)}
+  .access{display:flex;align-items:center;background:#c60000;color:inherit;min-height:clamp(52px,6.7svh,68px)}
+  .progress,.track,.access{width:84%;margin-inline:auto}
+  .access:focus-within{outline:2px solid currentColor;outline-offset:-3px}
+  button,input{font:600 clamp(16px,2.25svh,22px) Arial,sans-serif;color:inherit;background:transparent;border:none;border-radius:0}
+  button{display:flex;align-items:center;justify-content:center;gap:12px;align-self:stretch;cursor:pointer;padding:0 20px}
+  button[type=button]{width:100%}
+  button:hover{background:#0002}
+  button:disabled{cursor:wait;opacity:.65}
+  input{flex:1;min-width:0;outline:none;padding:14px 0 14px 20px}
+  input::placeholder{color:inherit;opacity:1}
+  [hidden],p:empty{display:none}
+  p{margin:10px;font-size:14px}
+  .opening{overflow:hidden}
+  .opening form{visibility:hidden;opacity:0;pointer-events:none}
+  .opening .stage{position:fixed;inset:0;mask-image:none;background:#000}
+  .opening picture,.opening canvas{top:50%;width:min(100vw,177.77778dvh)}
   @media(orientation:portrait){
-    picture img{width:min(100cqw,56.25cqh);height:min(100cqh,177.77778cqw)}
-    picture img,canvas{--edge:6%}
+    picture,canvas{width:min(114vw,54svh);aspect-ratio:9/16;top:50%;mask-image:none}
+    .opening picture,.opening canvas{width:min(100vw,56.25dvh)}
   }
-  header{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:min(230px,54vw);mix-blend-mode:screen}
-  header img{filter:contrast(1.35)}
-  form{position:absolute;top:min(62%,calc(100% - 258px));left:50%;transform:translateX(-50%);width:min(340px,84%);text-align:center;transition:opacity .35s}
-  .progress{font:600 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.16em}
-  .progress::after{content:"";display:block;width:112px;height:2px;background:#ffe4b8;margin:10px auto 19px}
-  .scent{font:400 clamp(15px,2.1svh,20px)/1.3 Arial,sans-serif}
-  h1{font:normal clamp(30px,4.6svh,46px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:18px 0 22px}
-  h1 em{font-size:1.13em;letter-spacing:-.03em}
-  .access{display:flex;align-items:center;background:#d62d25;color:white;border-radius:999px;box-shadow:0 10px 30px #ed302534;width:min(282px,100%);margin:auto}
-  .access:focus-within{outline:2px solid #fff0d9;outline-offset:4px}
-  input,button{border:0;background:transparent;color:inherit;font:600 16px Arial,sans-serif}
-  input{flex:1;min-width:0;padding:18px 0 18px 28px;outline:none;border-radius:999px 0 0 999px}
-  input::placeholder{color:white;opacity:1}
-  button{display:grid;place-items:center;cursor:pointer;width:54px;height:54px;border-radius:50%;margin-right:2px}
-  .access [hidden]{display:none}
-  .access button[type="button"]{position:relative;width:100%;margin:0;padding:0 44px;border-radius:999px}
-  .access button[type="button"] svg{position:absolute;right:16px}
-  button:hover,button:focus-visible{background:#0002}
-  button:disabled{opacity:.6;cursor:wait}
-  p{margin:8px 0 0;min-height:17px;font-size:13px}.opening form{opacity:0;pointer-events:none}
-  canvas,picture{height:70%;top:5%}
-  @media(orientation:portrait){canvas,picture{width:min(100%,72svh);left:50%;transform:translateX(-50%)}}
-  @media(max-height:740px){
-    canvas,picture{height:60%;top:6%}
-    form{top:56%}header{width:155px;top:2%}
-    h1{margin:13px 0 16px}.progress::after{margin:8px auto 14px}
+  @media(max-width:760px){
+    .stage{flex-basis:max(220px,45svh)}
+    header img{width:min(43vw,185px);margin-top:17px}
+    h1{font-size:clamp(40px,11vw,58px)}
+    .tag,.note,.progress{font-size:clamp(10px,2.5vw,13px)}
+    .note{margin:16px 0}
+    .track{height:4px;margin-block:14px 26px}
+    .track:after{width:21px}
+    .progress,.track,.access{width:94%}
   }
   </style></head><body><main>
+  <div class="stage">
   <picture><source media="(orientation: landscape)" srcset="/media/vault/DESKTOP_16x9/01_UNLOCK/frame_0001.webp"><img src="/media/vault/01_UNLOCK/frame_0001.webp" alt="Locked vault"></picture>
   <canvas hidden aria-hidden="true" style="visibility:hidden"></canvas>
-  <header><img src="/brand/logo.png" alt="C*LT"></header>
+  </div>
   <form>
-  <div class="progress">Vault progress at 100%</div>
-  <div class="scent">Your next scent is in the vault</div>
-  <h1>Access <em>now:</em></h1>
+  <header><img src="/brand/logo.png" alt="C*LT"></header>
+  <div class="tag">Discover. Experience. Carry.</div>
+  <h1>your next scent<br>is in the <em>vault</em>.</h1>
+  <div class="note">The vault is open. Enter your password to access the exclusive drop.</div>
+  <div class="progress"><span>Vault progress</span><strong>100% unlocked</strong></div>
+  <div class="track" aria-hidden="true"></div>
   <div class="access"><input hidden disabled type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter the password" enterkeyhint="go">
   <button type="button"><span>Open the vault</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p role="status"></p></form></main>
   <script src="/media/vault/player.js" defer></script><script src="/priority.js" defer></script></body></html>`,

@@ -1,3 +1,4 @@
+import {whatsappAvailable} from './whatsapp';
 import {applyCoupon} from './coupons';
 import { and, eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
@@ -28,7 +29,7 @@ export async function catalogue(admin=false):Promise<Catalogue>{
  return admin?cat:storefront(cat);
 }
 export function shipping(){return shippingPaise;}
-export async function publicCatalogue(){return {...await catalogue(),mode:mode(),shipping:shipping(),sample:mode()!=='live'};}
+export async function publicCatalogue(){return {...await catalogue(),mode:mode(),whatsappAvailable:whatsappAvailable(mode()),shipping:shipping(),sample:mode()!=='live'};}
 export async function razorpay(path:string,options:RequestInit={}){
  const m=mode();const key=process.env.RAZORPAY_KEY_ID||'';const secret=process.env.RAZORPAY_KEY_SECRET||'';
  if(m==='demo'||!secret||!key.startsWith(m==='live'?'rzp_live_':'rzp_test_'))throw new Error('Matching Razorpay credentials are not configured.');
@@ -38,7 +39,7 @@ export async function razorpay(path:string,options:RequestInit={}){
 }
 export function demand(items:SetItem[]){const out=new Map<string,number>();for(const i of items){for(const id of [i.caseId,...i.perfumeIds])out.set(id,(out.get(id)||0)+i.quantity);}return [...out].sort(([a],[b])=>a.localeCompare(b));}
 export async function createOrder(items:SetItem[],customer:Customer,idempotency:string,access:string,coupon?:string,expectedTotal?:number){
- customer={...customer,whatsapp:process.env.WHATSAPP_ENABLED==='true'&&customer.whatsapp};
+ customer={...customer,whatsapp:whatsappAvailable(mode())&&customer.whatsapp};
  const cat=await catalogue();const m=mode();const ship=shipping();
  if(m==='live'&&(ship===null||process.env.LIVE_LAUNCH_APPROVED!=='true'||cat.cases.some(p=>p.sample)||cat.perfumes.some(p=>p.sample)))throw new Error('The store is being prepared for launch. Live checkout is not available yet.');
  if(m!=='demo'&&(!process.env.RAZORPAY_KEY_ID||!process.env.RAZORPAY_KEY_SECRET||!process.env.RAZORPAY_WEBHOOK_SECRET))throw new Error('Configure Razorpay test credentials and webhook secret before checkout.');

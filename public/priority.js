@@ -62,7 +62,7 @@ form.addEventListener('submit',async event=>{
   statusLine.textContent='Checking access…';
   try{
     const response=await fetch('/priority',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:field.value})});
-    if(response.ok){field.value='';void reveal().catch(enter);return;}
+    if(response.ok){field.blur();field.value='';void reveal().catch(enter);return;}
     statusLine.textContent=response.status===429?'Please wait a minute and try again.':'Incorrect password. Please try again.';
     field.select();
   }catch{statusLine.textContent='Could not connect. Please try again.';}

@@ -1,10 +1,35 @@
 'use client';
 import Link from 'next/link';
-import {Plus,ChevronLeft,ChevronRight,ShieldCheck} from 'lucide-react';
+import {Plus,ChevronLeft,ChevronRight} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {casePhotoUrl} from './case-photos';
-import {type DropCase,authenticityUrl} from '@/lib/exclusive-drop';
+import {type DropCase} from '@/lib/exclusive-drop';
 import {useStore} from './store-provider';
+
+const caseFilms = {
+ Silver: {desktop:'v1798303480/CLT_Silver_Case_Desktop_4K.mp4',mobile:'v1798303534/CLT_Silver_Case_Centered_Text_4K.mp4'},
+ Green: {desktop:'v1798303667/CLT_Green_Case_Desktop_4K.mp4',mobile:'v1798303716/CLT_Green_Case_Centered_Text_4K.mp4'},
+ Black: {desktop:'v1798303849/CLT_Black_Case_Desktop_4K.mp4',mobile:'v1798303890/CLT_Black_Case_Centered_Text_4K.mp4'},
+};
+const filmBase = 'https://res.cloudinary.com/tzf9epta/video/upload/';
+
+function CaseFilm({colour}:{colour:DropCase['colourName']}) {
+ const film = caseFilms[colour];
+ const [mobile,setMobile] = useState<boolean|null>(null);
+ useEffect(()=>{
+   const query = window.matchMedia('(max-width: 760px)');
+   const sync = ()=>setMobile(query.matches);
+   sync();
+   query.addEventListener('change',sync);
+   return ()=>query.removeEventListener('change',sync);
+ },[]);
+ const src = mobile
+   ? filmBase+'w_900,c_scale,vc_h264,q_auto/'+film.mobile
+   : filmBase+'w_1920,c_scale,vc_h264,q_auto/'+film.desktop;
+ return <section className="case-film" aria-label={colour+' case video'}>
+   <video src={mobile===null?undefined:src} autoPlay muted loop playsInline aria-label={colour+' C*LT carry case'}/>
+ </section>;
+}
 
 export default function DropCaseDetail({item}:{item:DropCase}) {
  const [frame,setFrame]=useState(0);
@@ -17,6 +42,7 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  if(!catalogue.cases.some(c=>c.id===item.id))return <main id="main" className="empty purchase-page">{loaded?<Link href="/shop">This case is unavailable. View available cases →</Link>:error||'Loading cases…'}</main>;
  const available=catalogue.cases.some(c=>c.id===item.id&&c.stock>0);
  return <main id="main" className="drop-detail">
+ <div className="case-overview">
  <div className="breadcrumb"><Link href="/shop">Shop all</Link> / {item.displayName}</div>
  <section className="product-detail">
  <div className={'product-gallery case-slider tone-'+item.tone} role="group" aria-label={item.name+' photos'}
@@ -56,14 +82,23 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  </details>
  <p className="case-choice">Your case. Your fragrance combination. Your choice.</p>
  {available?<Link className="button dark wide" href={'/build?case='+item.id}>Select your three fragrances →</Link>:<button disabled className="button dark wide">Sold out</button>}
- <aside className="case-authenticity">
-   <ShieldCheck size={30} strokeWidth={1.5} aria-hidden="true"/>
-   <div>
-     <strong>100% Authentic – Guaranteed</strong>
-     <p>C*LT independently decants each fragrance from its original bottle. We’re not affiliated with the perfume brands.</p>
-     <p>Want to check your perfume’s bottle, batch code and decanting video?</p>
-     <a href={authenticityUrl} target="_blank" rel="noopener noreferrer">Do it yourself<span aria-hidden="true"> ↗</span></a>
-   </div>
- </aside>
- </div></section></main>;
+ </div></section></div>
+ <CaseFilm key={item.colourName} colour={item.colourName}/>
+ <section aria-label="How it’s decanted">
+   <picture>
+     <source media="(max-width: 760px)" srcSet="/media/decanting-mobile.png" width="832" height="1889"/>
+     <img src="/media/decanting-desktop.png" width="1672" height="941" loading="lazy" decoding="async"
+       style={{display:'block',width:'100%',height:'auto'}}
+       alt="Lift the spray nozzle off your perfume. Draw the perfume into the syringe. Fill a decant, then put its cap back on. Keep it in your C*LT case. Spray at your convenience."/>
+   </picture>
+ </section>
+ <section aria-label="Why C*LT case?">
+   <picture>
+     <source media="(max-width: 760px)" srcSet="/media/case-comparison-mobile.png" width="941" height="1672"/>
+     <img src="/media/case-comparison-desktop.png" width="1672" height="941" loading="lazy" decoding="async"
+       style={{display:'block',width:'100%',height:'auto'}}
+       alt="The pocket-sized C*LT case holds three 10 ml fragrances for ₹3,000, one for each plan. A single 50 ml designer perfume costs ₹5,000 and comes in a bulkier bottle."/>
+   </picture>
+ </section>
+ </main>;
 }
