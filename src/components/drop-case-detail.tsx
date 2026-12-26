@@ -84,9 +84,9 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  {available?<Link className="button dark wide" href={'/build?case='+item.id}>Select your three fragrances →</Link>:<button disabled className="button dark wide">Sold out</button>}
  </div></section></div>
  <CaseFilm key={item.colourName} colour={item.colourName}/>
- <section aria-label="How it’s decanted">
+ <section className="case-decanting" aria-label="How it’s decanted">
    <picture>
-     <source media="(max-width: 760px)" srcSet="/media/decanting-mobile.png" width="832" height="1889"/>
+     <source media="(max-width: 760px)" srcSet="/media/decanting-mobile.png" width="829" height="1897"/>
      <img src="/media/decanting-desktop.png" width="1672" height="941" loading="lazy" decoding="async"
        style={{display:'block',width:'100%',height:'auto'}}
        alt="Lift the spray nozzle off your perfume. Draw the perfume into the syringe. Fill a decant, then put its cap back on. Keep it in your C*LT case. Spray at your convenience."/>

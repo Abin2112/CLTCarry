@@ -31,7 +31,7 @@ export default function Builder(){const{catalogue,items,add,loaded,error}=useSto
  <span><small>{p.stock<1?'OUT OF STOCK':chosen?'IN YOUR TRIO':'ADD TO YOUR TRIO'}</small>
  <strong>{p.price>0?'+ '+money(p.price):'Included'}</strong></span>
  {(chosen||p.stock>0)&&<span className="trio-icon">{chosen?<Check size={18}/>:<Plus size={18}/>}</span>}
- </div></div></button>;})}</div>{!filtered.length&&<p className="empty-search">No fragrances match. Try a different note or brand.</p>}</section><aside className={'selection-panel '+(expanded?'expanded':'')}><button className="mobile-summary-toggle" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>Your trio · {selected.length}/3 <span>{money(total)} {expanded?'−':'+'}</span></button>{!expanded&&<div className="pinned-trio">{[0,1,2].map(i=>{
+ </div></div></button>;})}</div>{!filtered.length&&<p className="empty-search">No fragrances match. Try a different note or brand.</p>}</section><aside className={'selection-panel '+(expanded?'expanded':'')}><button className="mobile-summary-toggle" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>Your trio · {selected.length}/3 <span>{money(total)}</span></button>{!expanded&&<div className="pinned-trio">{[0,1,2].map(i=>{
  const p=picks[i];
  return p?<button key={p.id} onClick={()=>select(p.id)} aria-label={'Remove '+p.name}>
  <span>{p.name}</span><X size={14}/><small>{supplement(p.price)}</small></button>:<span key={i}>Choose scent {i+1}</span>;

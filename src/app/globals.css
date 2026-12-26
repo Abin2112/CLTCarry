@@ -274,17 +274,16 @@ main#main:is(.shop-page,.drop-detail,.builder-page,.purchase-page) {
 main#main.drop-detail :is(.product-info,.product-detail,.breadcrumb),
 main#main.shop-page :is(.page-intro,.collection-note,.shop-grid) {background:transparent}
 .shop-page .page-intro h1 em,.shop-page .collection-note>span {color:#ffb18c}
-main#main.drop-detail,
 .footer,.home-page + .footer {
   --muted:#f5ecdc;
   color:#fff7e6;
-  background:radial-gradient(ellipse 82% 40% at 50% var(--glow-y,75%),#821306 0%,#490700 38%,#1b0201 68%,transparent 100%),
+  background:radial-gradient(ellipse 82% 40% at 50% 75%,#821306 0%,#490700 38%,#1b0201 68%,transparent 100%),
              linear-gradient(#000 12%,#100101 55%,#050101);
 }
 .footer,.home-page + .footer {color:#f8edd5}
 
 main#main.drop-detail {
-  --glow-y:83%;
+  background:#000;
   --case-ivory:#f6e6c7;
   --muted:var(--case-ivory);
   --line:#f6e6c74d;
@@ -312,10 +311,35 @@ main#main.drop-detail .button.dark:hover {background:#c40000}
   margin-top:calc(-1 * var(--nav-space));
   padding-top:var(--nav-space);
 }
-.case-film {background:#000}
+.case-film {background:#000;position:relative}
+.case-decanting {position:relative}
+.drop-detail .case-slider::after,
+.case-film::before,.case-film::after,.case-decanting::after {
+  content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none;
+}
+.drop-detail .case-slider::after {
+  bottom:0;height:15%;background:linear-gradient(transparent,#0006 55%,#000);
+}
+.case-film::before {
+  top:0;height:13%;background:linear-gradient(#000,transparent);
+}
+/* Keep the opaque part of each fade across the join, clear of the artwork text. */
+.case-film::after {
+  bottom:-3.4vw;height:11vw;
+  background:linear-gradient(transparent,#55070780 38%,#410404 68%,#410404 71%,transparent);
+}
+.case-decanting::after {
+  bottom:-1.7vw;height:5.2vw;
+  background:linear-gradient(transparent,#ffb18daa 44%,#ffdac0 66%,#ffdac0 69%,transparent);
+}
 .case-film video {display:block;width:100%;height:auto;aspect-ratio:auto 16/9}
 @media(max-width:760px){
   .case-film video {aspect-ratio:auto 900/1198}
+  .case-film::after {bottom:-8vw;height:26vw}
+  .case-decanting::after {
+    bottom:-12vw;height:20vw;
+    background:linear-gradient(transparent,#ffe3cf 39%,#ffe3cf 42%,transparent);
+  }
 }
 .drop-detail .product-detail {
   align-items:center;
@@ -350,11 +374,9 @@ main#main.drop-detail .button.dark:hover {background:#c40000}
 .drop-detail summary {padding:15px 0}
 .drop-detail details p {margin:0 0 16px;line-height:1.55;color:var(--muted)}
 @media(max-width:760px){
-  main#main.drop-detail {background:#000}
   .drop-detail .product-detail {gap:24px;padding:0;grid-template-columns:minmax(0,1fr)}
   main#main.drop-detail .product-info {
     padding:0 5% 36px;display:flex;flex-direction:column;
-    background:linear-gradient(#000 60%,#230e0c 75%,#50130e 88%,#921709);
   }
   .drop-detail .product-info > .case-choice {margin-top:0}
   .drop-detail .product-info > details {order:1}
@@ -573,7 +595,7 @@ html:has(.bag-drawer[open]) {overflow:hidden}
 @media(max-width:760px){
  main#main.builder-page {padding-bottom:calc(236px + env(safe-area-inset-bottom))}
  .selection-panel {padding-bottom:calc(10px + env(safe-area-inset-bottom));max-height:78svh;overflow:auto}
- .pinned-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pinned-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
  .pinned-trio>* {background:#fff5e711;border:1px solid #fff5e74a;border-radius:5px;padding:6px;color:inherit;text-align:left;font-size:12px}
  .pinned-trio button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-content:space-between}
  .pinned-trio button span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
