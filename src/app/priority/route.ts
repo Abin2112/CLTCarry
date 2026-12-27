@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {headerMark} from '@/lib/header-mark';
 import {cookieName,matches,sign} from '@/lib/priority';
 
 const attempts=new Map<string,{until:number,count:number}>();
@@ -26,6 +27,7 @@ export async function POST(req:NextRequest){
 export function GET(){
   return new Response(`<!doctype html><html lang="en"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
   <title>Access now | C*LT</title>
   <style>
   @font-face{font-family:Instrument;src:url('/media/vault/instrument-serif-latin-400-normal.woff2') format('woff2');font-display:swap}
@@ -37,9 +39,10 @@ export function GET(){
   picture,canvas{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scaleX(-1);width:min(118svh,120vw);aspect-ratio:16/9;height:auto;mask-image:linear-gradient(90deg,transparent,black 13% 87%,transparent)}
   picture img{display:block;width:100%;height:auto}
   form{width:min(650px,92%);margin:0 auto calc(18px + env(safe-area-inset-bottom,0px));transition:opacity .35s}
-  header img{display:block;width:clamp(150px,24svh,224px);margin:12px auto 0;filter:contrast(1.2);mix-blend-mode:screen}
-  .tag,.note,.progress{font-size:clamp(10px,1.45svh,14px);letter-spacing:.21em;text-transform:uppercase;color:#a29d98}
-  .tag{margin:clamp(8px,1.7svh,18px) 0}
+  header{width:clamp(150px,15vw,210px);margin:12px auto 0;color:#f6e9cb}
+  .note,.progress{font-size:clamp(10px,1.45svh,14px);letter-spacing:.21em;text-transform:uppercase;color:#d8d0c4}
+  .progress{margin-top:clamp(16px,2.5svh,26px)}
+  header{margin-bottom:clamp(12px,2svh,20px)}
   h1{font:400 clamp(46px,7.6svh,74px)/1.02 Instrument,Georgia,serif;margin:0}
   .note{line-height:1.65;letter-spacing:.12em;margin:clamp(12px,2svh,20px) auto}
   .progress{display:flex;justify-content:space-between;align-items:center}
@@ -51,7 +54,11 @@ export function GET(){
   .access:focus-within{outline:2px solid currentColor;outline-offset:-3px}
   button,input{font:600 clamp(16px,2.25svh,22px) Arial,sans-serif;color:inherit;background:transparent;border:none;border-radius:0}
   button{display:flex;align-items:center;justify-content:center;gap:12px;align-self:stretch;cursor:pointer;padding:0 20px}
-  button[type=button]{width:100%}
+  button[type=button]{width:100%;background:#df0000}
+  @media(prefers-reduced-motion:no-preference){
+    button[type=button] svg{animation:vault-nudge 1.5s ease-in-out infinite}
+  }
+  @keyframes vault-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
   button:hover{background:#0002}
   button:disabled{cursor:wait;opacity:.65}
   input{flex:1;min-width:0;outline:none;padding:14px 0 14px 20px}
@@ -68,9 +75,9 @@ export function GET(){
   }
   @media(max-width:760px){
     .stage{flex-basis:max(220px,45svh)}
-    header img{width:min(43vw,185px);margin-top:17px}
+    header{width:clamp(108px,28vw,160px);margin-top:17px}
     h1{font-size:clamp(40px,11vw,58px)}
-    .tag,.note,.progress{font-size:clamp(10px,2.5vw,13px)}
+    .note,.progress{font-size:clamp(10px,2.5vw,13px)}
     .note{margin:16px 0}
     .track{height:4px;margin-block:14px 26px}
     .track:after{width:21px}
@@ -82,14 +89,15 @@ export function GET(){
   <canvas hidden aria-hidden="true" style="visibility:hidden"></canvas>
   </div>
   <form>
-  <header><img src="/brand/logo.png" alt="C*LT"></header>
-  <div class="tag">Discover. Experience. Carry.</div>
+  <header aria-label="C*LT">${headerMark}</header>
   <h1>your next scent<br>is in the <em>vault</em>.</h1>
-  <div class="note">The vault is open. Enter your password to access the exclusive drop.</div>
   <div class="progress"><span>Vault progress</span><strong>100% unlocked</strong></div>
   <div class="track" aria-hidden="true"></div>
   <div class="access"><input hidden disabled type="password" required autocomplete="current-password" aria-label="Vault password" placeholder="Enter the password" enterkeyhint="go">
-  <button type="button"><span>Open the vault</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p role="status"></p></form></main>
+  <button type="button" aria-describedby="vault-hint"><span>Open the vault</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
+  <p role="status"></p>
+  <div class="note" id="vault-hint">The vault is open. Enter your password to access the exclusive drop.</div>
+  </form></main>
   <script src="/media/vault/player.js" defer></script><script src="/priority.js" defer></script></body></html>`,
   {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex'}});
 }

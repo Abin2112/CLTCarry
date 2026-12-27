@@ -1,4 +1,5 @@
 'use client';
+import {headerMark} from '@/lib/header-mark';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {BagDrawer} from './bag-drawer';
@@ -11,7 +12,7 @@ export function Header(){const drawer=useRef<HTMLDialogElement>(null);const{item
  {/* Announcement ticker paused for now.
  <div className="announcement">3 Plans. 3 Perfumes. 1 case. <span>Carry c*lt</span></div>
  */}
- <header className={'header'+(path==='/'?' home-header':'')+(open?' over-light':'')}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><img src="/brand/logo.png" alt="C*LT" width="170" height="37"/></Link><Link href="/cart" aria-haspopup="dialog" onClick={e=>{
+ <header className={'header'+(path==='/'?' home-header':'')+(open?' over-light':'')}><button className="menu-toggle icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={22}/>:<Menu size={22}/>}</button><nav className={open?'nav open':'nav'} aria-label="Main navigation">{[['/','Home'],['/shop','Shop all'],['/about','Our story']].map(([href,label])=><Link key={href} href={href} className={path===href?'active':''}>{label}</Link>)}</nav><Link href="/" className="logo" aria-label="C*LT home"><span dangerouslySetInnerHTML={{__html:headerMark}}/></Link><Link href="/cart" aria-haspopup="dialog" onClick={e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!drawer.current?.showModal)return;
  e.preventDefault();setOpen(false);drawer.current.showModal();
 }} className="bag-link"  aria-label={`Bag, ${items.reduce((n,i)=>n+i.quantity,0)} sets`}><span>Bag</span><ShoppingBag size={19} strokeWidth={1.3}/><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></header>

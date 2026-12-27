@@ -69,7 +69,7 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  <h1>{item.colourName} (3 × {item.volumeMl}ml) Decants</h1><p className="product-description">Three Plans. Three perfumes. One compact case.</p>
  <details>
    <summary>About the case <Plus size={18} aria-hidden="true"/></summary>
-   <p>A little case with room for more possibilities. Carry three of your favourite fragrances in one pocket-sized design, with {item.volumeMl * 3}ml of fragrance in total.</p>
+   <p>A little case with room for more possibilities. Carry three of your favourite fragrances in one pocket-sized design, with {item.volumeMl * 3}ml of fragrance in total{item.volumeMl === 5 ? ' (350 sprays, lasts around 2 months)' : ''}.</p>
  </details>
  <details>
    <summary>Why you’ll love it <Plus size={18} aria-hidden="true"/></summary>
@@ -86,8 +86,8 @@ export default function DropCaseDetail({item}:{item:DropCase}) {
  <CaseFilm key={item.colourName} colour={item.colourName}/>
  <section className="case-decanting" aria-label="How it’s decanted">
    <picture>
-     <source media="(max-width: 760px)" srcSet="/media/decanting-mobile.png" width="829" height="1897"/>
-     <img src="/media/decanting-desktop.png" width="1672" height="941" loading="lazy" decoding="async"
+     <source media="(max-width: 760px)" srcSet="/media/decanting-mobile.png?v=941x1671" width="941" height="1671"/>
+     <img src="/media/decanting-desktop.png?v=1671x941" width="1671" height="941" loading="lazy" decoding="async"
        style={{display:'block',width:'100%',height:'auto'}}
        alt="Lift the spray nozzle off your perfume. Draw the perfume into the syringe. Fill a decant, then put its cap back on. Keep it in your C*LT case. Spray at your convenience."/>
    </picture>

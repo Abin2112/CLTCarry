@@ -4,7 +4,7 @@ import {cookieName,valid} from './lib/priority';
 export function proxy(req:NextRequest){
   const {pathname,search}=req.nextUrl;
   if(pathname==='/priority' || pathname.startsWith('/_next/') || pathname.startsWith('/media/vault/')
-    || ['/brand/logo.png','/priority.js','/favicon.ico','/api/webhooks/razorpay','/api/jobs'].includes(pathname)) return NextResponse.next();
+    || ['/brand/logo.png','/priority.js','/favicon.ico','/favicon.svg','/api/webhooks/razorpay','/api/jobs'].includes(pathname)) return NextResponse.next();
   if(valid(req.cookies.get(cookieName)?.value)){
     const response=NextResponse.next();
     response.headers.set('Cache-Control','private, no-store');

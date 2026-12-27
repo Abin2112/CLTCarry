@@ -299,7 +299,23 @@ main#main.drop-detail .button.dark {
 }
 main#main.drop-detail .button.dark:hover {background:#c40000}
 .drop-detail .case-choice {margin:22px 0;line-height:1.5;font-weight:500}
-.drop-detail .product-info details ul {margin:0 0 18px;padding-left:1.25em;line-height:1.65;list-style:disc}
+.drop-detail .product-info details {
+  --case-ivory:#fff7e6;
+  --line:#fff7e699;
+  color:var(--case-ivory);
+  padding:0;margin-bottom:0;border-bottom:1px solid var(--line);
+}
+.drop-detail .product-info summary {
+  font:700 clamp(12px,0.9vw,14px)/1.4 "Helvetica Neue",Arial,sans-serif;
+  text-transform:uppercase;letter-spacing:.19em;padding:15px 0;
+}
+.drop-detail .product-info details[open] summary {padding-bottom:10px}
+.drop-detail .product-info details :is(p,ul) {
+  font:400 clamp(14px,1vw,16px)/1.55 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:.025em;margin:0 0 22px;
+}
+.drop-detail .product-info details ul {padding-left:1.5em;list-style:disc}
+.drop-detail .product-info details li + li {margin-top:7px}
 .drop-detail .product-info details[open] summary svg {transform:rotate(45deg)}
 .drop-detail .product-info details + details {border-top:0}
 .drop-detail .product-info .product-description {font-style:italic}
@@ -325,20 +341,20 @@ main#main.drop-detail .button.dark:hover {background:#c40000}
 }
 /* Keep the opaque part of each fade across the join, clear of the artwork text. */
 .case-film::after {
-  bottom:-3.4vw;height:11vw;
-  background:linear-gradient(transparent,#55070780 38%,#410404 68%,#410404 71%,transparent);
+  bottom:-1.5vw;height:11.5vw;
+  background:linear-gradient(transparent,#51030526 14%,#51030599 39%,#4e0103eb 69%,#4e0103 85% 88%,transparent);
 }
 .case-decanting::after {
-  bottom:-1.7vw;height:5.2vw;
-  background:linear-gradient(transparent,#ffb18daa 44%,#ffdac0 66%,#ffdac0 69%,transparent);
+  bottom:-1.5vw;height:4.5vw;
+  background:linear-gradient(transparent,#fef5e4 65% 69%,transparent);
 }
 .case-film video {display:block;width:100%;height:auto;aspect-ratio:auto 16/9}
 @media(max-width:760px){
   .case-film video {aspect-ratio:auto 900/1198}
-  .case-film::after {bottom:-8vw;height:26vw}
+  .case-film::after {bottom:-3vw;height:23vw}
   .case-decanting::after {
-    bottom:-12vw;height:20vw;
-    background:linear-gradient(transparent,#ffe3cf 39%,#ffe3cf 42%,transparent);
+    bottom:-8vw;height:16vw;
+    background:linear-gradient(transparent,#fdf5e5 48% 52%,transparent);
   }
 }
 .drop-detail .product-detail {
@@ -370,9 +386,6 @@ main#main.drop-detail .button.dark:hover {background:#c40000}
   main#main.drop-detail .button.dark {min-height:62px}
 }
 .drop-detail .product-info h1 {margin:12px 0 18px}
-.drop-detail .product-info details {padding:0;margin-bottom:0;border-bottom:1px solid var(--line)}
-.drop-detail summary {padding:15px 0}
-.drop-detail details p {margin:0 0 16px;line-height:1.55;color:var(--muted)}
 @media(max-width:760px){
   .drop-detail .product-detail {gap:24px;padding:0;grid-template-columns:minmax(0,1fr)}
   main#main.drop-detail .product-info {
@@ -428,22 +441,21 @@ main#main.builder-page, main#main.checkout-page {
   --sunset:linear-gradient(165deg,#810b04,#a81c07 46%,#c93609 90%,#e95011);
 }
 main#main.builder-page {
-  --muted:#ffebd2;
-  --line:#fff3d96b;
-  color:var(--ivory);
-  background:linear-gradient(180deg,#780903,#b52305 clamp(38%, 640px, 72%),#ff8045 80%,#fff0d5);
+  --muted:#684137;
+  --line:#76130955;
+  color:var(--wine);
+  background:var(--ivory);
 }
 main#main.builder-page .search-field input::placeholder {color:var(--muted);opacity:1}
-main#main.builder-page .filter-row button {background:transparent;color:var(--ivory);border-color:var(--line)}
-main#main.builder-page .filter-row button.active {background:var(--ivory);color:var(--wine);border-color:var(--ivory)}
+main#main.builder-page .filter-row button {background:transparent;color:var(--wine);border-color:var(--line)}
+main#main.builder-page .filter-row button.active {background:var(--wine);color:var(--ivory);border-color:var(--wine)}
 main#main.builder-page .selection-panel {
-  --muted:var(--ivory);
-  background:#000;
+  background:linear-gradient(180deg,#780903,#b52305 38%,#ff8045 calc(100% - 164px),#fff0d5);
   color:var(--ivory);
   box-shadow:0 12px 36px #59160724;
 }
 main#main.builder-page .selection-content :is(.selection-total,.fine-print),
-main#main.builder-page .selection-panel :is(.welcome-note,[role="alert"]) {color:var(--ivory)}
+main#main.builder-page .selection-panel :is(.welcome-note,[role="alert"]) {color:#431005}
 main#main.builder-page .selection-panel .mobile-summary-toggle {color:var(--ivory)}
 main#main.builder-page :is(.slot-number,.trio-slot>p) {color:var(--muted)}
 main#main.builder-page .trio-slot {background:#791508cc}
@@ -451,7 +463,8 @@ main#main.builder-page .fragrance-card {background:linear-gradient(#740404,#ad19
 main#main.builder-page .fragrance-card.chosen {outline:3px solid #651107;outline-offset:2px}
 main#main.builder-page .selection-panel .button.dark {box-shadow:0 0 0 1px #83150470}
 
-main#main.builder-page :is(.fragrance-section h1,.fragrance-section h1 em,.eyebrow,.builder-top .step-active,.search-field input) {color:var(--ivory)}
+main#main.builder-page .fragrance-section h1 {color:#000}
+main#main.builder-page :is(.fragrance-section h1 em,.eyebrow,.builder-top .step-active,.search-field input) {color:var(--wine)}
 main#main.builder-page :is(.selection-panel .eyebrow,.fragrance-info,.pinned-trio small) {color:var(--ivory)}
 main#main.builder-page :is(.selection-panel,.fragrance-card) {
   --muted:#ffebd2;--line:#fff3d96b;color:var(--ivory);
@@ -474,7 +487,7 @@ main#main.builder-page .selection-panel .button.dark:hover:not(:disabled) {backg
 .trio-action strong {display:block;font-size:clamp(17px,1.65vw,26px);line-height:1.15;font-weight:600}
 .trio-icon {display:grid;place-items:center;flex:none;width:clamp(30px,3vw,44px);aspect-ratio:1;border:1px solid currentColor;border-radius:50%}
 main#main.builder-page .builder-description {color:var(--muted)}
-main#main.builder-page :is(.selection-message,.empty-search) {color:var(--ivory)}
+main#main.builder-page :is(.selection-message,.empty-search) {color:var(--wine)}
 .selected-case>img {width:clamp(66px,6vw,88px);height:auto;object-fit:cover;margin-right:16px}
 
 main#main.purchase-page {
@@ -595,6 +608,7 @@ html:has(.bag-drawer[open]) {overflow:hidden}
 @media(max-width:760px){
  main#main.builder-page {padding-bottom:calc(236px + env(safe-area-inset-bottom))}
  .selection-panel {padding-bottom:calc(10px + env(safe-area-inset-bottom));max-height:78svh;overflow:auto}
+ main#main.builder-page .selection-panel:has(.pinned-trio) {background:linear-gradient(#800e05,#ae2106 54%,#ff904e 78%,#fff0d5)}
  .pinned-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
  .pinned-trio>* {background:#fff5e711;border:1px solid #fff5e74a;border-radius:5px;padding:6px;color:inherit;text-align:left;font-size:12px}
  .pinned-trio button {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-content:space-between}
@@ -607,13 +621,16 @@ html:has(.bag-drawer[open]) {overflow:hidden}
  .drop-detail .gallery-tabs:has(button:nth-child(3)) button {min-width:36px}
 }
 /* Checkout */
-body:has(main.checkout-page) .header:not(:has(.nav.open)) {
+body:has(main:is(.checkout-page,.builder-page)) .header:not(:has(.nav.open)) {
  color:#57150d;text-shadow:none;
 }
-body:has(main.checkout-page) .header:not(:has(.nav.open)) .logo img {
- filter:url(#clt-logo-alpha) brightness(0) saturate(100%) invert(12%) sepia(42%) saturate(3500%) hue-rotate(342deg);
+.header .logo {width:clamp(150px,15vw,210px);color:#f6e9cb}
+.header .logo > span {display:block;width:100%}
+@media(max-width:760px){
+  .header .logo {width:clamp(108px,28vw,160px)}
 }
-body:has(main.checkout-page) .header .nav a:after {background:currentColor}
+body:has(main:is(.checkout-page,.builder-page)) .header .logo {color:#761309}
+body:has(main:is(.checkout-page,.builder-page)) .header .nav a:after {background:currentColor}
 main#main.purchase-page.checkout-page {
  --line:#78251645;--muted:#923528;color:#a0190c;background:var(--ivory);
 }
