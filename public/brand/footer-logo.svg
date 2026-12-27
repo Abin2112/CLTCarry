@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 118" fill="#f6e9cb">
+  <defs>
+    <path id="star" d="M-7 -29H7L5 -9 26 -17 29 -2 9 2 23 19 11 27 0 9 -11 27 -23 19 -9 2 -29 -2 -26 -17 -5 -9Z"/>
+    <path id="lt" d="M0 0H20V92H0ZM31 7H51V23H64V38H51V71Q51 79 64 76L66 91Q31 99 31 75V38H22V23H31Z"/>
+    <circle id="dot" cx="0" cy="0" r="11.5"/>
+  </defs>
+  <path d="M4 34H103V47H63V62Q67 53 79 53Q97 53 97 76Q97 102 67 98V84Q79 85 79 76Q79 68 71 68Q63 68 63 78V105H45V90Q41 99 29 99Q11 99 11 77Q11 51 41 54V68Q28 66 28 76Q28 84 36 84Q45 84 45 74V47H4Z"/>
+  <use href="#star" x="136" y="72"/>
+  <use href="#lt" x="177" y="13"/>
+  <use href="#dot" x="259" y="95"/>
+  <path d="M336 0V118" stroke="#f6e9cb" stroke-width="4" opacity=".6"/>
+  <path d="M467 62H448Q446 51 436 51Q423 51 423 70Q423 90 436 90Q446 90 448 79H467Q465 106 436 106Q402 106 402 70Q402 35 436 35Q465 35 467 62Z"/>
+  <use href="#star" x="501" y="72"/>
+  <use href="#lt" x="543" y="13"/>
+  <use href="#dot" x="625" y="95"/>
+</svg>

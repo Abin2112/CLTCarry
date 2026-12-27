@@ -81,7 +81,7 @@ body{background:#131512;font-size:16px}
 .shop-page .collection-note>span{color:#d1b78f}
 /* The footer uses the same bilingual brand artwork and scale as the header. */
 .footer-brand{display:block;width:270px;margin:65px auto 40px}
-.footer-brand img{display:block;width:100%;height:auto;filter:url(#clt-logo-alpha)}
+.footer-brand img{display:block;width:100%;height:auto}
 .footer{color:#f3eee3}.footer-top h2 em{color:#d1b78f}
 @media(max-width:1100px) and (min-width:761px){.footer-brand{width:230px}}
 @media(max-width:760px){.footer-brand{width:190px;margin:45px auto 30px}}
@@ -225,17 +225,17 @@ main#main.information-page>p,main#main.information-page section p,main#main.info
 .home-page .carry-features{background:#280a06}
 
 /* Seamless artwork edges and warm continuation into the homepage footer. */
-.home-page{--feature-end:#efe2d4;--feature-blend:#ed9180}
+.home-page{--feature-end:#efe2d4}
 .home-page .carry-features{border:0;line-height:0}
 .home-page .carry-features::before,.home-page .carry-features::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
 .home-page .carry-features::before{top:-1px;height:clamp(36px,4vw,65px);background:linear-gradient(#280a06 0%,#280a06 8%,transparent 100%)}
 .home-page .carry-features::after{
-  bottom:-1px;height:min(8vw,130px);
-  background:linear-gradient(transparent,#ed918022 32%,#ed918080 68%,var(--feature-blend));
+  bottom:-1px;height:2vw;
+  background:linear-gradient(transparent,var(--feature-end));
 }
 .home-page .community{
   border:0;color:#211710;
-  background:linear-gradient(var(--feature-blend),#efbfaa 34px,var(--feature-end) 90px,#f3eee3 230px);
+  background:linear-gradient(var(--feature-end),#f3eee3 230px);
 }
 .home-page .community h2 em{color:#8b2619}
 .footer,.home-page + .footer {
@@ -255,12 +255,10 @@ main#main.information-page>p,main#main.information-page section p,main#main.info
   .footer-bottom>span:first-child{width:100%;text-align:center;order:1}
   .footer-bottom>span:nth-child(2){display:block}
 }
-.footer .footer-brand img{filter:url(#clt-logo-alpha) brightness(0) invert(1);opacity:1}
 @media(max-width:760px){
  .home-page{--feature-end:#eedfd1}
  .home-page .carry-features::before{height:25px}
- .home-page .carry-features::after{height:min(14vw,84px)}
- .home-page .community{background:linear-gradient(var(--feature-blend),#efbfaa 20px,var(--feature-end) 58px,#f3eee3 170px)}
+ .home-page .community{background:linear-gradient(var(--feature-end),#f3eee3 170px)}
  .footer,.home-page + .footer{padding-top:45px}
 }
 
@@ -275,12 +273,10 @@ main#main.drop-detail :is(.product-info,.product-detail,.breadcrumb),
 main#main.shop-page :is(.page-intro,.collection-note,.shop-grid) {background:transparent}
 .shop-page .page-intro h1 em,.shop-page .collection-note>span {color:#ffb18c}
 .footer,.home-page + .footer {
-  --muted:#f5ecdc;
-  color:#fff7e6;
-  background:radial-gradient(ellipse 82% 40% at 50% 75%,#821306 0%,#490700 38%,#1b0201 68%,transparent 100%),
-             linear-gradient(#000 12%,#100101 55%,#050101);
+  --muted:currentColor;
+  color:#f6e9cb;
+  background:#880808;
 }
-.footer,.home-page + .footer {color:#f8edd5}
 
 main#main.drop-detail {
   background:#000;
@@ -604,8 +600,12 @@ html:has(.bag-drawer[open]) {overflow:hidden}
 .bundle-prices del {opacity:.75;font-weight:400;margin-right:4px}
 
 .welcome-note {font-size:13px;line-height:1.4;text-align:center;margin:14px 0 10px;color:#ffe0c2}
-.pinned-trio {display:none}
+.pinned-trio, .trio-backdrop {display:none}
 @media(max-width:760px){
+ .trio-backdrop {display:block;position:fixed;inset:0;z-index:39;background:#0003}
+ .mobile-summary-toggle[aria-expanded="true"] {min-height:44px;gap:12px}
+ .mobile-summary-toggle[aria-expanded="true"] span {margin-left:auto}
+ .mobile-summary-toggle svg {border:1px solid currentColor;border-radius:50%;width:30px;height:30px;padding:5px}
  main#main.builder-page {padding-bottom:calc(236px + env(safe-area-inset-bottom))}
  .selection-panel {padding-bottom:calc(10px + env(safe-area-inset-bottom));max-height:78svh;overflow:auto}
  main#main.builder-page .selection-panel:has(.pinned-trio) {background:linear-gradient(#800e05,#ae2106 54%,#ff904e 78%,#fff0d5)}

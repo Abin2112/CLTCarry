@@ -36,7 +36,7 @@ export function GET(){
   body{margin:0;background:#0e0e0e;color:#f1e7d3;font-family:Arial,sans-serif}
   main{min-height:100svh;display:flex;flex-direction:column;text-align:center}
   .stage{flex:1 0 max(245px,44svh);position:relative;overflow:hidden;mask-image:linear-gradient(black 90%,transparent)}
-  picture,canvas{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scaleX(-1);width:min(118svh,120vw);aspect-ratio:16/9;height:auto;mask-image:linear-gradient(90deg,transparent,black 13% 87%,transparent)}
+  picture{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scaleX(-1);width:min(118svh,120vw);aspect-ratio:16/9;height:auto;mask-image:linear-gradient(90deg,transparent,black 13% 87%,transparent)}
   picture img{display:block;width:100%;height:auto}
   form{width:min(650px,92%);margin:0 auto calc(18px + env(safe-area-inset-bottom,0px));transition:opacity .35s}
   header{width:clamp(150px,15vw,210px);margin:12px auto 0;color:#f6e9cb}
@@ -65,13 +65,8 @@ export function GET(){
   input::placeholder{color:inherit;opacity:1}
   [hidden],p:empty{display:none}
   p{margin:10px;font-size:14px}
-  .opening{overflow:hidden}
-  .opening form{visibility:hidden;opacity:0;pointer-events:none}
-  .opening .stage{position:fixed;inset:0;mask-image:none;background:#000}
-  .opening picture,.opening canvas{top:50%;width:min(100vw,177.77778dvh)}
   @media(orientation:portrait){
-    picture,canvas{width:min(114vw,54svh);aspect-ratio:9/16;top:50%;mask-image:none}
-    .opening picture,.opening canvas{width:min(100vw,56.25dvh)}
+    picture{width:min(114vw,54svh);aspect-ratio:9/16;top:50%;mask-image:none}
   }
   @media(max-width:760px){
     .stage{flex-basis:max(220px,45svh)}
@@ -86,7 +81,6 @@ export function GET(){
   </style></head><body><main>
   <div class="stage">
   <picture><source media="(orientation: landscape)" srcset="/media/vault/DESKTOP_16x9/01_UNLOCK/frame_0001.webp"><img src="/media/vault/01_UNLOCK/frame_0001.webp" alt="Locked vault"></picture>
-  <canvas hidden aria-hidden="true" style="visibility:hidden"></canvas>
   </div>
   <form>
   <header aria-label="C*LT">${headerMark}</header>
@@ -98,6 +92,6 @@ export function GET(){
   <p role="status"></p>
   <div class="note" id="vault-hint">The vault is open. Enter your password to access the exclusive drop.</div>
   </form></main>
-  <script src="/media/vault/player.js" defer></script><script src="/priority.js" defer></script></body></html>`,
+  <script src="/priority.js?v=2" defer></script></body></html>`,
   {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex'}});
 }

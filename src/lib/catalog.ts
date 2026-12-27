@@ -1,5 +1,5 @@
 export type CaseItem = { published?:boolean; id: string; name: string; color: string; accent: string; price: number; price10?: number; stock: number; description: string; sample: boolean };
-export type Perfume = { image:string; id: string; brand: string; name: string; family: string[]; notes: string; price: number; price10?: number; stock: number; color: string; volumeMl: number | null; sample: boolean };
+export type Perfume = { concentration?:string; image:string; id: string; brand: string; name: string; family: string[]; notes: string; price: number; price10?: number; stock: number; color: string; volumeMl: number | null; sample: boolean };
 export type Catalogue = { trio:CaseItem; cases: CaseItem[]; perfumes: Perfume[] };
 export type SetItem = { id: string; caseId: string; perfumeIds: string[]; quantity: number };
 import {exclusiveDrop} from './exclusive-drop';

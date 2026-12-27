@@ -86,8 +86,8 @@ test('size-specific edits apply independently to mixed bags',()=>{
  cat.trio.price10=151000;
  const mixed=quote([set,{...set,id:'second',caseId:'silver-10ml'}],cat,0);
  assert.deepEqual(mixed.lines.map(l=>l.total),[154000,209800]);
- assert.equal(sampleCatalogue.perfumes.length,29);
- assert.equal(sampleCatalogue.perfumes.filter(p=>!p.price&&!p.price10).length,8);
+ assert.equal(sampleCatalogue.perfumes.length,43);
+ assert.equal(sampleCatalogue.perfumes.filter(p=>!p.price&&!p.price10).length,16);
 });
 
 test('archived 10 ml cases cannot be ordered until published',async()=>{
